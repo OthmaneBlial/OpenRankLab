@@ -22,5 +22,5 @@ keystore.properties
 playwright-report/
 test-results/
 coverage/
-/src/public/report-widgets/
+/app/src/public/report-widgets/
 wrangler.instance*.json
