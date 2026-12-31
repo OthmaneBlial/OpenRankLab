@@ -1,5 +1,5 @@
 @font-face{font-family:Instrument;src:url(/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{color-scheme:light dark;--paper:light-dark(#fff,#171a21);--base:light-dark(#eff2f8,#11141a);--ink:light-dark(#14213b,#edf1ff);--sub:light-dark(#596681,#aab5cd);--stroke:light-dark(#dce2ed,#394052);--blue:light-dark(#234ed5,#83a6ff)}
+:root{color-scheme:light;--paper:light-dark(#fff,#171a21);--base:light-dark(#eff2f8,#11141a);--ink:light-dark(#14213b,#edf1ff);--sub:light-dark(#596681,#aab5cd);--stroke:light-dark(#dce2ed,#394052);--blue:light-dark(#234ed5,#83a6ff)}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 Instrument,sans-serif;background:var(--base);color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:clamp(16px,5vw,80px)}
 main{display:grid;grid-template-columns:1fr 1fr;width:min(1024px,100%);background:var(--paper);border:1px solid var(--stroke);border-radius:26px;box-shadow:0 12px 50px #1227560b;overflow:hidden}

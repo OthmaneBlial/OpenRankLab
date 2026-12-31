@@ -1,13 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  ArrowClockwiseIcon,
-  KeyIcon,
-  ArrowRightIcon,
-} from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { labQuery } from "@/client/lab/api";
 import { LabHeader } from "@/client/lab/Navigation";
+import { IntegrationMark } from "@/client/lab/IntegrationMark";
 import { ProviderForm } from "@/client/lab/ProviderForm";
 import { Redirects, SetupGuide } from "@/client/lab/SetupGuide";
 import {
@@ -110,11 +107,7 @@ function Integrations() {
                 aria-current={item === id ? "page" : undefined}
               >
                 {title(item)}
-                {item !== "gsc" &&
-                  item !== "ga4" &&
-                  info?.providers[item].configured && (
-                    <KeyIcon size={16} aria-label="Credentials saved" />
-                  )}
+                <IntegrationMark id={item} projectId={project?.id} />
               </a>
             ))}
             {project && (

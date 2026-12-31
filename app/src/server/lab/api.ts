@@ -46,9 +46,10 @@ async function labStatus(env: Env) {
       env.DB.prepare(
         "SELECT mode,onboarded,selected_app,theme FROM lab_workspace WHERE id=1",
       ).first<Workspace>(),
-      env.DB.prepare("SELECT name,updated FROM lab_settings").all<{
+      env.DB.prepare("SELECT name,updated,verified_at FROM lab_settings").all<{
         name: string;
         updated: number;
+        verified_at: number | null;
       }>(),
       env.DB.prepare(
         "SELECT provider_id AS provider,created_at AS since,refresh_token_expires_at AS expires,(refresh_token IS NOT NULL) AS canRefresh FROM account WHERE provider_id IN ('google-search-console','google-analytics')",
@@ -60,9 +61,25 @@ async function labStatus(env: Env) {
     return fail("Apply the database migrations to finish setup.", 503);
   const flags = Object.fromEntries(
     providerIds.map((id) => {
-      const revision = rows.results.find((r) => r.name === id)?.updated ?? 0;
+      const row = rows.results.find((r) => r.name === id);
+      const revision = row?.updated ?? 0;
+      const verified =
+        id === "google"
+          ? grants.results.some(
+              (g) =>
+                g.canRefresh && (g.expires === null || g.expires > Date.now()),
+            )
+          : !!row?.verified_at;
       const managed = isManaged(env, id);
-      return [id, { configured: managed || revision > 0, managed, revision }];
+      return [
+        id,
+        {
+          configured: managed || revision > 0,
+          managed,
+          revision,
+          verified: verified && (id === "google" || !managed),
+        },
+      ];
     }),
   );
   return Response.json({
@@ -211,7 +228,20 @@ async function configureProvider(env: Env, body: unknown) {
   const parsed = input.safeParse(body);
   if (!parsed.success) return fail("Check the selected integration.");
   const { provider: id, action, values, revision } = parsed.data;
-  if (action === "test") return testConnection(id);
+  const conflict = "The settings changed in another tab. Reload and try again.";
+  if (action === "test") {
+    const response = await testConnection(id);
+    if (id !== "google" && !isManaged(env, id) && revision) {
+      // A late response cannot verify a replacement credential.
+      const saved = await env.DB.prepare(
+        "UPDATE lab_settings SET verified_at=? WHERE name=? AND updated=?",
+      )
+        .bind(response.ok ? Date.now() : null, id, revision)
+        .run();
+      if (!saved.meta.changes) return fail(conflict, 409);
+    }
+    return response;
+  }
   if (
     id === "treg" &&
     action === "save" &&
@@ -228,7 +258,6 @@ async function configureProvider(env: Env, body: unknown) {
       409,
     );
   const saved = await savedSettings(env, id);
-  const conflict = "The settings changed in another tab. Reload and try again.";
   if (saved.revision !== revision) return fail(conflict, 409);
   const data =
     action === "save" ? credentials(id, { ...saved.values, ...values }) : null;

@@ -87,6 +87,7 @@ export type ProviderStatus = {
   configured: boolean;
   revision: number;
   managed: boolean;
+  verified: boolean;
 };
 export type LabStatus = {
   workspace: Workspace;

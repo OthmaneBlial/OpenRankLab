@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, expect, it, vi } from "vitest";
 import { labApi } from "./api";
+import { labDatabase } from "../../../tests/fixtures/lab-database";
 
 vi.mock("cloudflare:workers", () => ({ env: {} }));
 vi.mock("@/server/lib/runtime-env", () => ({
@@ -26,14 +27,22 @@ it.each([
       Response.json({ balance_usd: 0, private: "provider-data" }, { status }),
     );
     vi.stubGlobal("fetch", mock);
+    const { DB, sqlite } = labDatabase();
+    sqlite.exec(
+      "INSERT INTO lab_settings (name,value,updated,verified_at) VALUES ('treg','encrypted',1,1)",
+    );
     const response = await labApi(
       new Request("https://example.com/api/lab/providers", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action: "test", provider: "treg", revision: 1 }),
       }),
-      env,
+      { ...env, DB },
     );
+    expect(
+      !!sqlite.prepare("SELECT verified_at FROM lab_settings").get()
+        ?.verified_at,
+    ).toBe(expected === 200);
     expect(mock).toHaveBeenCalledTimes(1);
     const [url, init] = mock.mock.calls[0];
     expect(url).toBe("https://treg.to/billing");
@@ -68,3 +77,26 @@ it.each(["Bearer", "X-Treg-Token:", "Authorization: Bearer"])(
     expect(message).not.toContain("example-test");
   },
 );
+
+it("keeps a replacement token unverified when a previous check finishes late", async () => {
+  const { DB, sqlite } = labDatabase();
+  expect(sqlite.prepare("SELECT theme FROM lab_workspace").get()?.theme).toBe(
+    "light",
+  );
+  sqlite.exec(
+    "INSERT INTO lab_settings (name,value,updated) VALUES ('treg','encrypted',2)",
+  );
+  vi.stubGlobal("fetch", async () => Response.json({ balance_usd: 1 }));
+  const response = await labApi(
+    new Request("https://example.com/api/lab/providers", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ provider: "treg", revision: 1, action: "test" }),
+    }),
+    { ...env, DB },
+  );
+  expect(response.status).toBe(409);
+  expect(
+    sqlite.prepare("SELECT verified_at FROM lab_settings").get()?.verified_at,
+  ).toBeNull();
+});

@@ -297,7 +297,11 @@ function Wizard({ initial }: { initial: Workspace }) {
                   ? "Connect the services you already use or follow a guided setup. Each service is optional."
                   : "Public app data is ready to use. Google reporting and paid SEO providers are optional."}
               </p>
-              <IntegrationLinks seo={seo} setup={setup} />
+              <IntegrationLinks
+                seo={seo}
+                setup={setup}
+                projectId={active?.id}
+              />
               <div className="lab-actions">
                 <button className="lab-btn" onClick={() => go(3)}>
                   Skip for now

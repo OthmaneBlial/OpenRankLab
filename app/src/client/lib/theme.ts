@@ -27,10 +27,10 @@ let unsavedThemePreference: ThemePreference | null = null;
 // `everyapp-theme` cookie (themeCookie.ts), so it carries between apps.
 const everyApp = isEveryAppClientAuthMode();
 
-/** The shared cookie, then this app's own copy, then the OS. */
+/** The shared cookie, then this app's own copy, then light. */
 function readThemePreference(): ThemePreference {
   if (typeof window === "undefined") {
-    return "system";
+    return "light";
   }
   const shared = readThemeCookie(document.cookie);
   if (shared) {
@@ -42,12 +42,12 @@ function readThemePreference(): ThemePreference {
 
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
+    if (stored === "light" || stored === "dark" || stored === "system") {
       return stored;
     }
-    return "system";
+    return "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -71,11 +71,7 @@ function writeThemePreference(
 ) {
   writeThemeCookie(themePreference, gatewayUrl);
   try {
-    if (themePreference === "system") {
-      window.localStorage.removeItem(THEME_STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(THEME_STORAGE_KEY, themePreference);
-    }
+    window.localStorage.setItem(THEME_STORAGE_KEY, themePreference);
     unsavedThemePreference = null;
   } catch {
     unsavedThemePreference = themePreference;
@@ -157,7 +153,7 @@ export function useThemePreference() {
   const themePreference = React.useSyncExternalStore<ThemePreference>(
     subscribeToThemePreference,
     readThemePreference,
-    () => "system",
+    () => "light",
   );
   const gatewayUrl = useQuery({
     ...everyAppAccountQueryOptions(),
@@ -205,7 +201,7 @@ export const themePreferenceInitScript = `(() => {
     var m = ${THEME_COOKIE_PATTERN.toString()}.exec(document.cookie);
     var p = m ? m[1] : window.localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
     var t;
-    if (p === "light") t = ${JSON.stringify(LIGHT_THEME_NAME)};
+    if (p !== "dark" && p !== "system") t = ${JSON.stringify(LIGHT_THEME_NAME)};
     else if (p === "dark") t = ${JSON.stringify(DARK_THEME_NAME)};
     else t = window.matchMedia("(prefers-color-scheme: dark)").matches ? ${JSON.stringify(DARK_THEME_NAME)} : ${JSON.stringify(LIGHT_THEME_NAME)};
     document.documentElement.setAttribute("data-theme", t);

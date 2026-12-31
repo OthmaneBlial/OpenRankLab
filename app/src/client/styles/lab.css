@@ -478,6 +478,9 @@
   flex: none;
   margin-left: auto;
 }
+.lab-page a svg.lab-checked {
+  color: var(--lab-ok);
+}
 .lab-nav a:is([href$="/integrations"], [href="/welcome"]) {
   font-size: 13px;
   color: var(--lab-sub);

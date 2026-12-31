@@ -62,8 +62,8 @@ export async function updateSettings(
             "INSERT OR IGNORE INTO lab_settings (name,value,updated) VALUES(?,?,?)",
           ).bind(id, data, Date.now())
         : env.DB.prepare(
-            "UPDATE lab_settings SET value=?,updated=? WHERE name=? AND updated=?",
-          ).bind(data, Date.now(), id, revision);
+            "UPDATE lab_settings SET value=?,updated=?,verified_at=NULL WHERE name=? AND updated=?",
+          ).bind(data, Math.max(revision + 1, Date.now()), id, revision);
   } else {
     query = env.DB.prepare(
       "DELETE FROM lab_settings WHERE name=? AND updated=?",

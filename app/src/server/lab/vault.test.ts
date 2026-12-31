@@ -24,6 +24,15 @@ it("keeps installation secrets encrypted, rejects a stale editor and reopens wit
   await expect(
     savedSettings({ ...env, BETTER_AUTH_SECRET: "wrong".repeat(10) }, "google"),
   ).rejects.toThrow();
-  expect(await updateSettings(env, "google", null, fresh.revision)).toBe(true);
+  sqlite.exec("UPDATE lab_settings SET verified_at=123");
+  expect(await updateSettings(env, "google", values, fresh.revision)).toBe(
+    true,
+  );
+  expect(
+    sqlite.prepare("SELECT verified_at FROM lab_settings").get()?.verified_at,
+  ).toBeNull();
+  const next = await savedSettings(env, "google");
+  expect(next.revision).toBeGreaterThan(fresh.revision);
+  expect(await updateSettings(env, "google", null, next.revision)).toBe(true);
   expect((await savedSettings(env, "google")).revision).toBe(0);
 });

@@ -3,7 +3,11 @@ import { readFileSync } from "node:fs";
 
 export function labDatabase() {
   const sqlite = new DatabaseSync(":memory:");
-  for (const name of ["0085_openranklab", "0086_login_limits"]) {
+  for (const name of [
+    "0085_openranklab",
+    "0086_login_limits",
+    "0087_integration_checks",
+  ]) {
     sqlite.exec(readFileSync("drizzle/sqlite/" + name + ".sql", "utf-8"));
   }
   function prepare(sql: string, values: SQLInputValue[] = []) {

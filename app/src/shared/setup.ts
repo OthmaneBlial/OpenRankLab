@@ -80,10 +80,10 @@ export function guideSteps(
   if (id === "google")
     return [
       {
-        title: "Create a separate Google Cloud project",
-        body: "Choose New project and call it OpenRankLab. Confirm the selected project at the top of the console. Keep existing clients separate.",
-        href: "https://console.cloud.google.com/projectcreate",
-        action: "Create project",
+        title: "Choose your Google Cloud project",
+        body: "Use the project selector to open an existing project you control. If you have none, select New project and name it OpenRankLab. Verify the selected project. Keep other OAuth clients intact.",
+        href: "https://console.cloud.google.com/",
+        action: "Open Google Cloud",
       },
       {
         title: "Enable the reporting APIs",
@@ -105,7 +105,7 @@ export function guideSteps(
       },
       {
         title: "Create a Web application client",
-        body: "Select Create client → Web application. Copy the two URLs below into Authorized redirect URIs, one per line. Match protocol, hostname and path exactly. Leave JavaScript origins empty unless another application needs them.",
+        body: "Open Clients → Create client → Web application and name it OpenRankLab. Under Authorized redirect URIs, use Add URI for each address below. For a move to HTTPS, add both new callbacks to this client too. Keep the port and path exact. Leave JavaScript origins empty unless another application needs them.",
         href: "https://console.cloud.google.com/auth/clients",
         action: "Open clients",
       },

@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useThemePreference } from "@/client/lib/theme";
 import { grantNotice } from "@/shared/setup";
+import { IntegrationMark } from "./IntegrationMark";
 import { labQuery, saveWorkspace } from "./api";
 
 export function ThemeButton() {
@@ -156,8 +157,10 @@ const links = [
 export function IntegrationLinks({
   seo,
   setup,
+  projectId,
 }: {
   seo: boolean;
+  projectId?: string;
   setup: string;
 }) {
   return (
@@ -171,7 +174,11 @@ export function IntegrationLinks({
                 <strong>{name}</strong>
                 <small>{description}</small>
               </span>
-              <ArrowRightIcon aria-hidden />
+              {key ? (
+                <IntegrationMark id={key} projectId={projectId} />
+              ) : (
+                <ArrowRightIcon aria-hidden />
+              )}
             </a>
           ),
       )}

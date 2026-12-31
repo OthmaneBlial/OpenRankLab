@@ -20,7 +20,7 @@ export function ProviderForm({
   site: string;
 }) {
   const config = providers[id];
-  const { configured, managed, revision } = lab.providers[id];
+  const { configured, managed, revision, verified } = lab.providers[id];
   const [editing, edit] = useState(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<{
@@ -29,12 +29,15 @@ export function ProviderForm({
     checked?: number;
   }>();
   const tested = configured && result?.checked === revision;
-  let badge = managed
-    ? "Server managed"
-    : configured
-      ? "Saved"
-      : "Not configured";
-  if (tested) {
+  const connected = verified || (tested && !result.error && id !== "google");
+  let badge = connected
+    ? "Connected"
+    : managed
+      ? "Server managed"
+      : configured
+        ? "Saved"
+        : "Not configured";
+  if (tested && (result.error || !connected)) {
     badge = result.error
       ? "Check failed"
       : id === "google"
@@ -109,6 +112,8 @@ export function ProviderForm({
     } catch (error) {
       setResult({ checked, error: true, text: getStandardErrorMessage(error) });
     } finally {
+      if (action === "test")
+        await query.invalidateQueries({ queryKey: labQuery.queryKey });
       setPending(false);
     }
   }
@@ -123,7 +128,7 @@ export function ProviderForm({
           {id === "google" ? "OAuth credentials" : "Provider credentials"}
         </h3>
         <span
-          data-ready={tested && !result.error && id !== "google"}
+          data-ready={connected && !(tested && result.error)}
           className="lab-badge"
         >
           {badge}

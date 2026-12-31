@@ -43,6 +43,16 @@ describe("setup instructions", () => {
       if (id === "ga4") expect(text).toContain("Site Kit");
     }
   });
+  it("guides local installs and preserves a chosen Google Cloud project", () => {
+    const prompt = setupPrompt(
+      "google",
+      "example.com",
+      "http://127.0.0.1:3001",
+    );
+    expect(prompt).toContain("existing project");
+    expect(prompt).toContain("http://127.0.0.1:3001/api/ga4/oauth/callback");
+    expect(prompt).toContain("add both new callbacks");
+  });
   it("uses both team links and forbids spending in the Treg guide", () => {
     const text = setupPrompt("treg", "example.com", "https://example.com/");
     expect(text).toContain("https://treg.to/app#orgs/billing");
