@@ -6,6 +6,7 @@
 !.npmrc
 !patches/
 !src/
+!tests/fixtures/
 !scripts/
 !drizzle/
 !vendor/

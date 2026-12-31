@@ -13,8 +13,7 @@ COPY . .
 # The client bundle inlines AUTH_MODE at build time (vite envPrefix) only as a
 # fallback: the server publishes the mode chosen at initialization
 # (scripts/celld/runtime/configure.mjs) on every page it serves.
-ENV VITE_SHOW_DEVTOOLS=false AUTH_MODE=local_noauth
-RUN pnpm build:standalone
+RUN VITE_SHOW_DEVTOOLS=false AUTH_MODE=local_noauth pnpm build:standalone
 
 FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime
 ARG TARGETARCH
