@@ -107,7 +107,7 @@ Use **one Treg team token** for keyword volumes, search results, backlinks, doma
 1. **Choose a team.** [Sign in to Treg](https://treg.to/app). Select the team you want to use, or create one.
 2. **Check the balance.** Open [Billing](https://treg.to/app#orgs/billing). Check the team name, available USD credit and usage history. You can test a token with an empty balance. Add funds only if you intend to run paid searches.
 3. **Create a token.** In [API Keys](https://treg.to/app#orgs/keys), create a dedicated key named `OpenRankLab`. Save it in your password manager. If the controls are unavailable, ask the team administrator.
-4. **Connect.** In **OpenRankLab → Integrations → Treg**, paste the key into **Team token**, click **Save credentials**, then **Test connection**. This only reads `GET /billing`. Confirm that the displayed USD balance matches your team.
+4. **Connect.** In **OpenRankLab → Integrations → Treg**, paste the key into **Team token**, click **Save credentials**, then **Test connection**. **Saved** confirms storage. The test only reads `GET /billing`. Look for **Connected** and confirm that the displayed USD balance matches your team.
 5. **Run a report when ready.** Open **Keyword Research** for a website project. Start with one keyword, choose a market and review the estimate before approving. **Top up** opens [Treg billing](https://treg.to/app#orgs/billing).
 
 ![Treg integration with links to team billing and API keys](docs/screenshots/treg.png)
@@ -137,8 +137,9 @@ to replace a revoked token and how to check billing if the balance is empty.
 <details>
 <summary><strong>Fix a Treg connection or replace a token</strong></summary>
 
-- **401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
+- **Check failed, 401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
 - **402** — Check [the balance](https://treg.to/app#orgs/billing) for the team that issued the token. Pause scheduled checks if you do not want further spend.
+- **429 or temporary outage** — Wait a few minutes, then use **Test connection** again. Your saved token stays in place. If a paid request timed out, check usage in [Billing](https://treg.to/app#orgs/billing) before retrying it.
 - **Unavailable report** — Check the [Treg catalog](https://treg.to/catalog) for available operations. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
 - **Rotate a key** — Create the replacement, update OpenRankLab, test the balance, then revoke only the old OpenRankLab key. Never send a token in a support request or AI prompt.
 

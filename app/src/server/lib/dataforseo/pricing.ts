@@ -72,13 +72,10 @@ import {
  * for that input. Overestimating only refuses a call slightly early at the
  * tail of a balance; underestimating lets spend past the balance.
  *
- * Prices are raw (pre-markup) USD from DataForSEO's per-account price table
- * (the `price` object on the free GET /v3/appendix/user_data), read Sep 2026.
- * That table has only each endpoint's base price, so per-page, per-depth and
- * token-priced shapes are "measured": set from real billed costs, which the
- * free POST /v3/<api>/id_list returns per task alongside the request
- * parameters for the last month. Re-check a price against id_list, not a
- * one-off fixture.
+ * OpenSEO's September 2026 estimates use base prices and observed charges
+ * for page, depth and token counts. Check current costs in the Treg catalog
+ * and team usage before changing the estimates. GET /billing is the source
+ * of the connected team's balance.
  */
 
 // DataForSEO Labs (dataforseo.com/pricing/dataforseo-labs/dataforseo-google-api):

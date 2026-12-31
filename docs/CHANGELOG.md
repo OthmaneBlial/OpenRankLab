@@ -12,4 +12,11 @@
 - Added Cloudflare provisioning, private sessions, D1 migrations, KV caching, background jobs and isolated audit execution.
 - Added deployment checks, a standalone container build, backup guidance and repeatable browser checks against an installed Worker.
 
+### Fixes
+
+- Prevented older Worker runtimes from rejecting Treg balance requests and Google token exchanges. Authenticated requests now stop at redirects.
+- Distinguished saved credentials from successful provider checks and added guidance for invalid team tokens.
+- Kept the rank history graph and competitor table within narrow screens. Same-day checks show their times.
+- Verified both onboarding paths regardless of which workspace was last selected.
+
 Read [feature coverage](FEATURE_PARITY.md) for the distinction between source coverage, live checks and services that need operator credentials.

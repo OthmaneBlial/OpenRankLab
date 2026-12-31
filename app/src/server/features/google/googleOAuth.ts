@@ -176,7 +176,7 @@ async function fetchTokens(params: Record<string, string>) {
   try {
     const response = await fetch(GOOGLE_TOKEN_URL, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(params),
       signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
@@ -430,7 +430,7 @@ export async function getGoogleAccessToken(input: {
 export async function revokeGoogleToken(token: string): Promise<void> {
   const response = await fetch(GOOGLE_REVOKE_URL, {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ token }),
     signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),

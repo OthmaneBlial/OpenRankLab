@@ -157,6 +157,7 @@ export function createGscClient(opts: {
     try {
       const { fetch: send, headers } = await authenticated();
       response = await send(url, {
+        redirect: "manual",
         method: init?.method ?? "GET",
         headers: {
           ...headers,

@@ -178,7 +178,7 @@ async function testConnection(id: Provider) {
   try {
     const response = await fetch(sources[id], {
       headers,
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10000),
       ...(id === "maps"
         ? {
@@ -212,6 +212,16 @@ async function configureProvider(env: Env, body: unknown) {
   if (!parsed.success) return fail("Check the selected integration.");
   const { provider: id, action, values, revision } = parsed.data;
   if (action === "test") return testConnection(id);
+  if (
+    id === "treg" &&
+    action === "save" &&
+    /^(?:Bearer\s|X-Treg-Token\s*:|Authorization\s*:)/i.test(
+      values.TREG_API_TOKEN ?? "",
+    )
+  )
+    return fail(
+      "Paste just the team token from Treg API Keys. Remove the header or Bearer prefix.",
+    );
   if (isManaged(env, id))
     return fail(
       "This provider is managed by the operator. Update the server setting.",
@@ -251,7 +261,11 @@ async function configureProvider(env: Env, body: unknown) {
   if (!(await updateSettings(env, id, data, revision)))
     return fail(conflict, 409);
   return Response.json({
-    message: data ? "Settings saved." : "Credentials removed.",
+    message: !data
+      ? "Credentials removed."
+      : id === "treg"
+        ? "Token saved. Choose Test connection to check the team balance for free."
+        : "Settings saved.",
   });
 }
 

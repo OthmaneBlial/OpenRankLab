@@ -28,7 +28,7 @@ OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 
 | Reports | Custom reports, reusable templates, rich widgets, HTML, raw data, maps, snapshots, sharing links, embeds, downloads, weekly report workflow and year-in-review | Extracted · screen opened. Owner-only access applies to links and embeds. Hosted mail delivery inactive |
 | Web tools | Scraping, page insights, IndexNow, SERP, jobs, company and people research, website information and MCP access | Extracted · authenticated MCP discovery and read operations verified. Provider calls pending |
 | Settings | Currency and unit preferences, theme, website integrations, crawler settings, project-specific options and AI setup | Adapted · theme and workspace persisted. Encrypted fixture survived redeployment |
-| Provider access | Treg prepaid access, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Adapted · guides checked live. Treg balance and rejection responses tested with simulated requests |
+| Provider access | Treg prepaid access, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Adapted · guides checked live. Live rejection checked with an invalid Treg token. Successful balances simulated |
 | Background work | Audit and rank workflows, local checks, AI checks and retention, cron, watchdog, weekly report generation and caches | Adapted · scheduled triggers deployed and an audit workflow completed. Recurring execution is separate |
 
 ## Mobile ASO
@@ -39,7 +39,7 @@ OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 
 | Keyword research | Store autocomplete, reach, prefix/position, market strength, weighted popularity and difficulty, opportunity, live top ten and leader | Adapted · both stores checked. Scores remain estimates |
 | Top charts | Free, paid and grossing, country and category, ordering, recurring title words | Adapted · US charts, sorting and CSV checked on both stores |
 | Overview | Metadata, icon, developer, category, price, ratings and histogram, screenshots, installs, version, dates, description and release notes | Adapted · both public listings checked |
-| Rank tracking | Add/remove keywords, manual and daily checks, top 30 Play or top 200 iOS, seven-day changes, best position, latest 30 samples, graph and competitor drill-down | Adapted · manual checks, saved ranks and CSV verified. Daily selection unit-tested |
+| Rank tracking | Add/remove keywords, manual and daily checks, top 30 Play or top 200 iOS, seven-day changes, best position, latest 30 samples, graph and competitor drill-down | Adapted · manual checks, two-point history, competitor tables and CSV verified on both stores. Daily selection unit-tested |
 | Reviews | Up to 150 Play or 100 iOS reviews, rating filters, one vote per review, positive and negative token counts | Adapted · review feeds and interface checked on both stores |
 | Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Adapted · results and tabs checked for both stores |
 | Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Adapted · analysis API and listing editor opened for both stores |
@@ -51,11 +51,11 @@ OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 
 | Check | Evidence and limits |
 | --- | --- |
 | [Build and CI](../.github/workflows/ci.yml) | Node.js install, Worker bundle, route drift, TypeScript, lint, isolated tests, Compose validation and Linux image build. No live server or provider keys are used in CI |
-| [Cloudflare check](../app/scripts/verify-cloudflare.mjs) | Owner sign-in, unauthorized routes, disallowed signup, origin checks, session logout and replay, OAuth errors, MCP, setup guides, AI copy controls and desktop/mobile navigation |
+| [Cloudflare check](../app/scripts/verify-cloudflare.mjs) | Owner sign-in, unauthorized routes, disallowed signup, origin checks, session logout and replay, OAuth errors, MCP, both wizard paths, setup guides, AI copy controls and desktop/mobile navigation |
 | Website and mobile flows | Neutral website, second project, both Facebook storefronts, search and recommendations, reviews, charts, listing analysis, manual rank history, exports and project restoration exercised on Workers |
 | [Google](../app/src/server/features/google/) | Simulated token and migration tests. An isolated placeholder client was saved on a test deployment. Browser interception verified both authorization URLs, read-only scopes, state, PKCE and denial handling. The placeholder was removed. Comparing live analytics, refreshing a real grant and rechecking consent after deployment require a dedicated client |
-| [Treg](../app/src/server/lib/dataforseo/treg.ts) | The gateway accepts versioned provider operations. Tests check destination, headers, refusal handling and free balance lookup. No paid research or automatic top-up was performed |
-| [Persistence](OPERATIONS.md) | Applied migrations skipped on repeated deploys. Neutral website and app projects, ranks, settings and an encrypted credential fixture persisted. A private D1 export restored into an empty in-memory SQLite database with successful integrity and foreign-key checks. Remote disaster recovery remains an operator procedure |
+| [Treg](../app/src/server/lib/dataforseo/treg.ts) | Checked 55 operation paths against the [public catalog](https://treg.to/catalog). Tested save, rejection and removal with an invalid token on Workers. A real team balance and paid research need an authorized token |
+| [Persistence](OPERATIONS.md) | A fresh checkout refused to adopt existing Cloudflare resources. Applied migrations skipped on repeated deploys. Neutral website and app projects, ranks, settings and an encrypted credential fixture persisted. A private D1 export restored into an empty in-memory SQLite database with successful integrity and foreign-key checks. Remote disaster recovery remains an operator procedure |
 | [Alternative hosts](HOSTING.md) | Runtime configuration and container build verified. Container, VPS, AWS and Railway startup and persistence need environment-specific verification |
 
 ### Known differences

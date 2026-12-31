@@ -42,7 +42,7 @@ describe("provider access with the deployment's own keys", () => {
     const [url, init] = fetchMock.mock.calls.at(-1)!;
     expect(url).toBe("https://treg.to/call/dataforseo/x");
     expect(new Headers(init?.headers).get("X-Treg-Token")).toBe("team-token");
-    expect(init?.redirect).toBe("error");
+    expect(init?.redirect).toBe("manual");
     expect(lastAuthorization()).toBeNull();
 
     const contextFetch = await getContextFetch();

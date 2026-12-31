@@ -243,6 +243,7 @@ export function createGa4AdminClient(opts: {
     let response: Response;
     try {
       response = await send(url, {
+        redirect: "manual",
         headers,
         signal: AbortSignal.timeout(GA4_TIMEOUT_MS),
       });
@@ -540,6 +541,7 @@ export function createGa4DataClient(opts: {
             `${GA4_DATA_API_BASE}/${propertyId}:runReport`,
             {
               method: "POST",
+              redirect: "manual",
               headers: {
                 ...headers,
                 "Content-Type": "application/json",

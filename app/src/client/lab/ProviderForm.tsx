@@ -23,7 +23,24 @@ export function ProviderForm({
   const { configured, managed, revision } = lab.providers[id];
   const [editing, edit] = useState(false);
   const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<{ error: boolean; text: string }>();
+  const [result, setResult] = useState<{
+    error: boolean;
+    text: string;
+    checked?: number;
+  }>();
+  const tested = configured && result?.checked === revision;
+  let badge = managed
+    ? "Server managed"
+    : configured
+      ? "Saved"
+      : "Not configured";
+  if (tested) {
+    badge = result.error
+      ? "Check failed"
+      : id === "google"
+        ? "Format checked"
+        : "Connected";
+  }
   const query = useQueryClient();
   async function run(
     action: "test" | "save" | "remove",
@@ -58,6 +75,7 @@ export function ProviderForm({
       return;
     setPending(true);
     setResult(undefined);
+    const checked = action === "test" ? revision : undefined;
     try {
       const values: Record<string, string> = {};
       if (form)
@@ -87,9 +105,9 @@ export function ProviderForm({
             /^gsc|^ga4|^google|^treg|^seoApi/i.test(String(q.queryKey[0])),
         });
       }
-      setResult({ error: false, text: response.message });
+      setResult({ checked, error: false, text: response.message });
     } catch (error) {
-      setResult({ error: true, text: getStandardErrorMessage(error) });
+      setResult({ checked, error: true, text: getStandardErrorMessage(error) });
     } finally {
       setPending(false);
     }
@@ -104,8 +122,11 @@ export function ProviderForm({
         <h3>
           {id === "google" ? "OAuth credentials" : "Provider credentials"}
         </h3>
-        <span data-ready={configured} className="lab-badge">
-          {managed ? "Server managed" : configured ? "Saved" : "Not configured"}
+        <span
+          data-ready={tested && !result.error && id !== "google"}
+          className="lab-badge"
+        >
+          {badge}
         </span>
       </div>
       {id === "treg" ? (

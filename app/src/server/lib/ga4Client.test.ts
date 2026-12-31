@@ -21,11 +21,6 @@ function jsonResponse(body: unknown, status = 200) {
   return Response.json(body, { status });
 }
 
-function requestUrl(input: RequestInfo | URL): string {
-  if (typeof input === "string") return input;
-  return input instanceof URL ? input.href : input.url;
-}
-
 describe("ga4Client admin API", () => {
   beforeEach(() => {
     mocks.getAccessToken.mockResolvedValue("ga4_tok");
@@ -86,9 +81,9 @@ describe("ga4Client admin API", () => {
       userId: "u1",
       accountId: "google-sub-a",
     });
-    expect(requestUrl(mocks.fetch.mock.calls[1][0])).toContain(
-      "pageToken=page-2",
-    );
+    const [url, init] = mocks.fetch.mock.calls[1];
+    expect(init?.redirect).toBe("manual");
+    expect(new Request(url).url).toContain("pageToken=page-2");
     expect(mocks.getAccessToken).toHaveBeenCalledTimes(1);
   });
 
@@ -299,6 +294,7 @@ describe("ga4Client data API", () => {
       "https://analyticsdata.googleapis.com/v1beta/properties/123:runReport",
       expect.objectContaining({
         method: "POST",
+        redirect: "manual",
         body: JSON.stringify(reportRequest),
       }),
     );

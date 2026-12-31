@@ -13,6 +13,7 @@ afterEach(() => {
 
 it.each([
   [200, 200, "$0.00 USD. Add credit"],
+  [307, 502, "Retry in a few minutes"],
   [401, 422, "replace the token"],
   [403, 422, "selected team"],
   [402, 422, "Treg billing"],
@@ -36,11 +37,34 @@ it.each([
     expect(mock).toHaveBeenCalledTimes(1);
     const [url, init] = mock.mock.calls[0];
     expect(url).toBe("https://treg.to/billing");
-    expect(init?.redirect).toBe("error");
+    expect(init?.redirect).toBe("manual");
     expect(new Headers(init?.headers).get("X-Treg-Token")).toBe("test-key");
     expect(response.status).toBe(expected);
     const body = await response.text();
     expect(body).toContain(message);
     expect(body).not.toMatch(/provider-data|test-key/);
+  },
+);
+
+it.each(["Bearer", "X-Treg-Token:", "Authorization: Bearer"])(
+  "rejects a pasted %s header before storing a team token",
+  async (prefix) => {
+    const response = await labApi(
+      new Request("https://example.com/api/lab/providers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "save",
+          provider: "treg",
+          revision: 0,
+          values: { TREG_API_TOKEN: prefix + " example-test" },
+        }),
+      }),
+      env,
+    );
+    expect(response.status).toBe(400);
+    const message = await response.text();
+    expect(message).toContain("Paste just the team token");
+    expect(message).not.toContain("example-test");
   },
 );

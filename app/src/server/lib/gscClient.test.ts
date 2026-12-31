@@ -35,6 +35,7 @@ describe("gscClient", () => {
     expect(sites).toHaveLength(1);
     const [url, init] = mocks.fetch.mock.calls[0];
     expect(url).toBe("https://www.googleapis.com/webmasters/v3/sites");
+    expect(init?.redirect).toBe("manual");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer tok_123" });
   });
 
@@ -78,6 +79,7 @@ describe("gscClient", () => {
     expect(email).toBe("client@example.com");
     const [url, init] = mocks.fetch.mock.calls[0];
     expect(url).toBe("https://openidconnect.googleapis.com/v1/userinfo");
+    expect(init?.redirect).toBe("manual");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer tok_123" });
   });
 
@@ -121,6 +123,7 @@ describe("gscClient", () => {
       "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
     );
     expect(init?.method).toBe("POST");
+    expect(init?.redirect).toBe("manual");
     expect(init?.headers).toMatchObject({ Authorization: "Bearer tok_123" });
     const body = init?.body;
     const payload =

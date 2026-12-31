@@ -26,7 +26,8 @@ function withHeader(name: string, value: string): typeof fetch {
   return (input, init) => {
     const headers = new Headers(init?.headers);
     headers.set(name, value);
-    return fetch(input, { ...init, headers, redirect: "error" });
+    // Manual mode blocks credential forwarding on both Workers and standalone.
+    return fetch(input, { ...init, headers, redirect: "manual" });
   };
 }
 

@@ -107,7 +107,7 @@ describe("getGoogleAccessToken", () => {
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
-  it.each([429, 503])(
+  it.each([307, 429, 503])(
     "keeps the existing grant when Google responds with %i",
     async (status) => {
       mocks.selectLimit.mockResolvedValue([
@@ -117,7 +117,7 @@ describe("getGoogleAccessToken", () => {
       await expect(
         getGoogleAccessToken({ userId, providerId: "google-analytics" }),
       ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE" });
-      expect(mocks.fetch.mock.calls[0][1]?.redirect).toBe("error");
+      expect(mocks.fetch.mock.calls[0][1]?.redirect).toBe("manual");
       expect(mocks.updateSet).not.toHaveBeenCalled();
     },
   );

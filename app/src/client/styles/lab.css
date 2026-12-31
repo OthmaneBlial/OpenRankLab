@@ -474,7 +474,7 @@
   justify-content: flex-start;
 }
 .lab-nav a svg {
-  color: var(--lab-ok);
+  color: var(--lab-sub);
   flex: none;
   margin-left: auto;
 }

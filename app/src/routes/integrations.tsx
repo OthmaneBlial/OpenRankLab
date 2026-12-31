@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   ArrowClockwiseIcon,
-  CheckCircleIcon,
+  KeyIcon,
   ArrowRightIcon,
 } from "@phosphor-icons/react";
 import { labQuery } from "@/client/lab/api";
@@ -113,7 +113,7 @@ function Integrations() {
                 {item !== "gsc" &&
                   item !== "ga4" &&
                   info?.providers[item].configured && (
-                    <CheckCircleIcon size={16} aria-label="Configured" />
+                    <KeyIcon size={16} aria-label="Credentials saved" />
                   )}
               </a>
             ))}

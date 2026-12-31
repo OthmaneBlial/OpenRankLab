@@ -2,11 +2,8 @@
 /**
  * Supported keyword-data countries and their data provider.
  *
- * Default provider is DataForSEO Labs (94 countries; source:
- * https://api.dataforseo.com/v3/dataforseo_labs/locations_and_languages).
- * Countries Labs does not cover are marked `googleAdsOnly` and are served by
- * the DataForSEO Keywords Data API (Google Ads endpoints), which covers the
- * full Google geotarget list — see docs/maintainers/specs/0004-keyword-data-source-routing.md.
+ * OpenSEO's Labs table covers 94 countries. In other markets, the app
+ * requests Google Ads keyword data through Treg for `googleAdsOnly` rows.
  * Google-Ads-only rows have no keyword difficulty or search intent.
  *
  * For countries with multiple Google-supported languages, we pick the
@@ -1007,12 +1004,7 @@ export const LOCATION_OPTIONS: readonly LocationOption[] = [
 ] as const;
 
 /**
- * Languages selectable for rank tracking, which runs against the DataForSEO
- * SERP (Google) API. This is the full set of language codes that API accepts;
- * source/refresh it from the live endpoint (auth required):
- *   GET https://api.dataforseo.com/v3/serp/google/languages
- * (Country list above comes from the sibling Labs endpoint cited at the top of
- * this file: /v3/dataforseo_labs/locations_and_languages.)
+ * OpenSEO's Google SERP language codes for rank tracking via Treg.
  *
  * `code` is the DataForSEO `language_code` (authoritative); `label` is its
  * `language_name`, lightly cleaned for display. Deviations from the raw
