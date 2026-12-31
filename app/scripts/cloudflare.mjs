@@ -191,6 +191,7 @@ if (mode === "backup") {
   console.log("Private D1 export saved to app/" + output);
 }
 if (mode === "deploy") {
+  process.env.OPENSEO_BUILD_ID = new Date().toISOString();
   run("pnpm", ["build"]);
   run("pnpm", ["types:check"]);
 }
@@ -246,7 +247,7 @@ if (mode === "deploy") {
 // Workers and their static assets can reach an edge a few seconds apart.
 async function waitForDeployment() {
   const assets = readdirSync("dist/client/assets").filter((name) =>
-    /^(index|welcome|integrations)-[\w-]+\.js$/.test(name),
+    /^(index|welcome|integrations|DashboardPage)-[\w-]+\.js$/.test(name),
   );
   if (!assets.some((name) => name.startsWith("index-")))
     throw Error("Missing browser build.");
@@ -260,21 +261,28 @@ async function waitForDeployment() {
       });
       await r.body?.cancel();
       if (r.status !== status) return false;
+      if (path === "/api/health")
+        return (
+          r.headers.get("x-openranklab-build") === process.env.OPENSEO_BUILD_ID
+        );
       return !asset || r.headers.get("content-type")?.includes("javascript");
     } catch {
       return false;
     }
   }
-  for (let attempt = 0; attempt < 12; attempt++) {
+  // An edge can alternate between two versions briefly during rollout.
+  let consecutive = 0;
+  for (let attempt = 0; attempt < 24; attempt++) {
     if (attempt) await delay(4000);
     const results = await Promise.all([
       check("/api/health", 200),
       check("/api/lab", 401),
       ...assets.map((name) => check("/assets/" + name, 200)),
     ]);
-    if (results.every(Boolean)) {
+    consecutive = results.every(Boolean) ? consecutive + 1 : 0;
+    if (consecutive >= 5) {
       console.log(
-        "Verified health, private API protection and current dashboard assets.",
+        "Verified the new Worker version, private API protection and current dashboard assets.",
       );
       return;
     }

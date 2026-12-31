@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 export function containerBindings(env) {
@@ -54,6 +54,7 @@ if (
   const path = "/config/app/wrangler.json";
   const config = JSON.parse(await readFile(path, "utf8"));
   config.vars = vars;
-  await writeFile(path, JSON.stringify(config), { mode: 0o600 });
+  await chmod(path, 0o600);
+  await writeFile(path, JSON.stringify(config));
   console.log("OpenRankLab private runtime configuration prepared.");
 }

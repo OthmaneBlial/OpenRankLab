@@ -38,6 +38,14 @@ function setup() {
 }
 
 describe("private installation", () => {
+  it("identifies the active build without exposing installation settings", async () => {
+    const { call, next } = setup();
+    const response = await call("/api/health");
+    expect(response.headers.get("x-openranklab-build")).toBeTruthy();
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(await response.json()).toEqual({ status: "ok" });
+    expect(next).not.toHaveBeenCalled();
+  });
   it("fails closed and never bootstraps a visitor", async () => {
     const { call, next, env } = setup();
     expect(

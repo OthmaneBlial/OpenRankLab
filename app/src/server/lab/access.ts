@@ -13,6 +13,7 @@ export type AccessEnv = Pick<
   | "MCP_DIGEST"
 >;
 const week = 7 * 86400;
+const buildId = import.meta.env.BUILD_ID ?? "development";
 const cookieName = "__Host-ranklab";
 const privateHeaders = {
   "Cache-Control": "private, no-store",
@@ -128,7 +129,14 @@ async function guarded(
   if (origin !== new URL(env.BETTER_AUTH_URL).origin)
     return error(403, "Use the configured application URL.");
   if (pathname === "/api/health" && request.method === "GET")
-    return Response.json({ status: "ok" });
+    return Response.json(
+      { status: "ok" },
+      {
+        headers: {
+          "X-OpenRankLab-Build": buildId,
+        },
+      },
+    );
   if (pathname === "/mcp" || pathname === "/aso/mcp") {
     if (
       request.headers.has("origin") &&
