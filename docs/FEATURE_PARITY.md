@@ -14,7 +14,7 @@ OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 
 | Project context | Brand and website context, market, location, language, audience, rivals, research goals and history | Extracted · editor opened |
 | Dashboard | Time series, date range and comparison, search and organic traffic, rankings, audit and activity cards, activation and drill-downs | Adapted · navigation and empty states checked. Live Google series await consent |
 | Keyword research | Keyword and bulk input, language and country, volume, CPC, difficulty, intent, trends, suggestions, related terms, questions, SERPs, filters and exports | Adapted · Treg setup and missing-key recovery verified. Paid lookup pending |
-| Saved keywords | Lists, search, tags, selection, removals and transfers to tracking | Extracted · screen opened. Full workflow needs research data |
+| Saved keywords | Lists, imports, search, tags, selection, exports, removals and transfers to tracking | Adapted · free import, header and duplicate removal, tags, reload, CSV and Excel downloads checked. Paid metrics require Treg |
 | Domain overview | Domain, subdomains, subfolder and exact URL scopes, organic metrics, competitors, page and keyword tables, market and sorting | Adapted · screen opened. Paid Treg data required |
 | Backlinks | Link and referring-domain profile, summaries, filters, anchored links, drill-downs, pagination, downloadable results and saved lookups | Adapted · screen opened. Paid Treg data required |
 | SERP tracking | Multiple trackers, devices, market and location, schedules, history and movement charts, share of voice, competitors, pins, costs and manual checks | Adapted · screen opened. Live scheduled runs need provider credit |
@@ -44,14 +44,14 @@ OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 
 | Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Adapted · results and tabs checked for both stores |
 | Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Adapted · analysis API and listing editor opened for both stores |
 | Store data | Google Play pages and public search, Apple Search/Lookup, ratings, hints, public subtitle and review feeds | Adapted · both stores checked. Apple fallback may return fewer results |
-| Operator tools | Streamable HTTP MCP, shared read-only Treg balance and checkout link, background rank collection and persistence | Adapted · MCP discovery and read operation checked. Real balance needs a Treg token |
+| Operator tools | Streamable HTTP MCP, shared read-only Treg balance and checkout link, background rank collection and persistence | Adapted · MCP discovery, project and app reads, and `whoami` with no token checked. Real balance needs a Treg token |
 
 ## Verification
 
 | Check | Evidence and limits |
 | --- | --- |
 | [Build and CI](../.github/workflows/ci.yml) | Node.js install, Worker bundle, route drift, TypeScript, lint, isolated tests, Compose validation and Linux image build. No live server or provider keys are used in CI |
-| [Cloudflare check](../app/scripts/verify-cloudflare.mjs) | Owner sign-in, unauthorized routes, disallowed signup, origin checks, session logout and replay, OAuth errors, MCP, both wizard paths, setup guides, AI copy controls and desktop/mobile navigation |
+| [Cloudflare check](../app/scripts/verify-cloudflare.mjs) | Owner sign-in, unauthorized routes, disallowed signup, origin checks, session logout and replay, OAuth errors, MCP, both wizard paths, Google recovery links, setup guides, AI copy controls and desktop/mobile navigation |
 | Website and mobile flows | Neutral website, second project, both Facebook storefronts, search and recommendations, reviews, charts, listing analysis, manual rank history, exports and project restoration exercised on Workers |
 | [Google](../app/src/server/features/google/) | Simulated token and migration tests. An isolated placeholder client was saved on a test deployment. Browser interception verified both authorization URLs, read-only scopes, state, PKCE and denial handling. The placeholder was removed. Comparing live analytics, refreshing a real grant and rechecking consent after deployment require a dedicated client |
 | [Treg](../app/src/server/lib/dataforseo/treg.ts) | Checked 55 operation paths against the [public catalog](https://treg.to/catalog). Tested save, rejection and removal with an invalid token on Workers. A real team balance and paid research need an authorized token |

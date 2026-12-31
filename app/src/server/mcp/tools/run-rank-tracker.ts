@@ -31,7 +31,7 @@ export const runRankTrackerTool = {
   config: {
     title: "Run rank tracker",
     description:
-      "Start a rank check now for every keyword and device in a tracker. This spends credits: call estimate_rank_tracker_cost, show the estimate to the user, and pass the approved credit amount as maxCostCredits; a fresh estimate above that ceiling is rejected. Hosted accounts need a paid plan. If a check is already running, its run ID is reported without starting or charging another. The schedule is unchanged. The check runs in the background: poll get_rank_tracker for the updated positions.",
+      "Start a rank check now for every keyword and device in a tracker. This spends credits: call estimate_rank_tracker_cost, show the estimate to the user, and pass the approved credit amount as maxCostCredits; a fresh estimate above that ceiling is rejected. Verify the selected provider and budget first. If a check is already running, its run ID is reported without starting or charging another. The schedule is unchanged. The check runs in the background: poll get_rank_tracker for the updated positions.",
     inputSchema,
     outputSchema: z
       .object({
@@ -58,7 +58,7 @@ export const runRankTrackerTool = {
       if (error instanceof AppError && error.code === "PAYMENT_REQUIRED")
         throw new AppError(
           "PAYMENT_REQUIRED",
-          "Rank checks need a paid OpenSEO plan, and this account doesn't have one. If Search Console is connected, get_search_console_performance shows the site's average positions for free; get_serp_results checks one keyword's live results for credits.",
+          "Rank checks are unavailable. Check your selected provider and billing settings. If Search Console is connected, get_search_console_performance shows the site's average positions for free; get_serp_results checks one keyword's live results for credits.",
         );
       throw error;
     });

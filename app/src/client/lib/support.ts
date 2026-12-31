@@ -1,2 +1,2 @@
-export const PROJECT_URL = "https://github.com/OthmaneBlial/OpenRankLab";
+export { PROJECT_URL } from "@/shared/lab";
 export const SUPPORT_EMAIL = "support@openseo.so";

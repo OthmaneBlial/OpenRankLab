@@ -87,6 +87,8 @@ Start with the row for the question you want answered. All accounts and credenti
 
 Choose **Website SEO** and enter `https://example.com`. The dashboard belongs to that project. Use the project selector to add another site, and check the country and language under **Project settings** before starting keyword research.
 
+**Bring your own keywords for free.** Open **Saved Keywords → Import keywords**. Paste one phrase per line or a CSV with the phrase in the first column. Add an optional tag. Leave **Fetch volume, difficulty and CPC now** off to save the list without a paid request. Open the export menu to download your list.
+
 In this guide, **example.com is a placeholder**. You can explore a public page, but you cannot verify ownership of the example domain. Use a domain you control for Google. Never install tags or change DNS on someone else's website.
 
 <details>
@@ -353,6 +355,8 @@ The setup prompts in **Integrations** work without an agent connection. Connect 
 3. For Cloudflare, run `npm run access -- mcp` in the checkout used to install the dashboard. On macOS this copies the separate MCP key. On other platforms it tells you where to find the protected file. For a container, use your deployment’s MCP key.
 4. Save the key in the client’s secret store as `OPENRANKLAB_MCP_TOKEN`. Configure the client to send it as a Bearer token. Never paste an actual key in a chat, a Git file or an issue.
 5. List tools, then try the read-only call above. A `401` usually means the client omitted the Bearer token or sent the owner key. If the client cannot set a header, use another compatible client.
+
+You can also ask the website agent to call `whoami`. It reports the connection and permissions. If Treg is configured, it makes a free balance request and returns `tregBalanceUsd`. An unavailable balance is `null`. A confirmed zero means the check worked and the team has no remaining credit.
 
 > [!WARNING]
 > The MCP key gives an agent access to private data, project changes and billable operations. Enable approval for writes and paid calls in your client. Keep existing connections separate.

@@ -54,7 +54,7 @@ const inputSchema = {
     .multipleOf(10)
     .optional()
     .describe(
-      `How many job listings to read — a multiple of 10 from 10 to ${GOOGLE_JOBS_MAX_DEPTH}, default ${DEFAULT_DEPTH}. Each 10 costs ~2 credits.`,
+      `How many job listings to read — a multiple of 10 from 10 to ${GOOGLE_JOBS_MAX_DEPTH}, default ${DEFAULT_DEPTH}. Each additional 10 can increase the Treg charge.`,
     ),
 } as const;
 
@@ -110,7 +110,7 @@ export const searchGoogleJobsTool = {
   config: {
     title: "Search Google Jobs",
     description:
-      "Get the job listings Google shows in Google Jobs for a search, in Google's order: title, employer, location, salary, employment type, when it was posted, and the job board or site it came from with its URL. Use it to check whether a site's job postings appear in Google Jobs and which boards outrank it, or to see who is hiring for a role in a market. Usually answers in 10-40 seconds; when it says the search is still running, wait about a minute before calling it again with the same arguments to collect it at no extra charge. Repeating a completed call within 12 hours returns the same results at no charge (empty results are not cached). Costs ~2 credits per 10 listings (default 10), billed when the search starts. For regular Google results, use get_serp_results.",
+      "Get the job listings Google shows in Google Jobs for a search, in Google's order: title, employer, location, salary, employment type, when it was posted, and the job board or site it came from with its URL. Use it to check whether a site's job postings appear in Google Jobs and which boards outrank it, or to see who is hiring for a role in a market. Usually answers in 10-40 seconds; when it says the search is still running, wait about a minute before calling it again with the same arguments to collect it at no extra charge. Repeating a completed call within 12 hours returns the same results at no charge (empty results are not cached). Treg bills when the search starts. Cost depends on depth (default 10 listings). For regular Google results, use get_serp_results.",
     inputSchema,
     outputSchema: z.looseObject({
       status: z.enum(["completed", "processing"]),

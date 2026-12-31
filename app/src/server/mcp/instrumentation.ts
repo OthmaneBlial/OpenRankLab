@@ -15,7 +15,7 @@ import {
   type ToolContext,
 } from "@/server/mcp/context";
 import { toolErrorMessage } from "@/server/mcp/tool-error-message";
-import { buildPlansUrl, PlansLinkSource } from "@/server/mcp/urls";
+import { PROJECT_URL } from "@/shared/lab";
 
 type ToolHandler<TArgs> = (
   args: TArgs,
@@ -252,13 +252,7 @@ export function instrumentMcpToolHandler<TArgs>(
   };
 }
 
-// The agent sees only the error message, and a bare INSUFFICIENT_CREDITS code
-// or paid-plan refusal gives it nothing to tell the user, so it tends to
-// retry. Explain it instead, with the plans link (buildPlansUrl) and no
-// prices, plan list, or upgrade pitch: app directories allow a tool to say
-// what the user's plan or credits don't cover, not to sell an upgrade. A
-// provider outage or an unknown area gets the same note as per-item tool
-// errors; every other error passes through unchanged.
+// Give the agent a recovery step without retrying a potentially paid request.
 function agentFacingError(error: unknown, appError: AppError | null): unknown {
   if (
     appError?.code === "UPSTREAM_UNAVAILABLE" ||
@@ -268,7 +262,7 @@ function agentFacingError(error: unknown, appError: AppError | null): unknown {
   if (appError?.code === "PAYMENT_REQUIRED") {
     return new AppError(
       "PAYMENT_REQUIRED",
-      `${asSentence(appError.message)} Retrying won't help. Plans and what they include: ${buildPlansUrl(PlansLinkSource.PaidGate)}`,
+      `${asSentence(appError.message)} Check provider access before retrying. ${PROJECT_URL}#choose-your-integrations`,
     );
   }
   if (appError?.code !== "INSUFFICIENT_CREDITS") return error;
@@ -280,7 +274,7 @@ function agentFacingError(error: unknown, appError: AppError | null): unknown {
   // balance, a spent auto-reload budget) clear without new credits.
   return new AppError(
     "INSUFFICIENT_CREDITS",
-    `${detail || "This OpenSEO account doesn't have enough credits for this request. Retrying won't help until this account has more credits. "}Plans and what they include: ${buildPlansUrl(PlansLinkSource.CreditsRefused)}`,
+    `${detail || "Insufficient provider credit. "}Check the selected provider and team balance before retrying. ${PROJECT_URL}#choose-your-integrations`,
   );
 }
 

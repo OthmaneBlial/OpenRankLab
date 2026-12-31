@@ -10,19 +10,21 @@ import {
 } from "@/server/lib/runtime-env";
 import { optionalMetaOutputSchema } from "@/server/mcp/output-schemas";
 import { z } from "zod";
+import { getTregBalanceUsd } from "@/server/lib/provider-access";
 
 export const whoamiTool = {
   name: "whoami",
   config: {
     title: "Who am I",
     description:
-      "Show the connected OpenSEO account, server mode, token scopes, and remaining credits. Use it when the user asks to check their account, connection, or credit balance. Sets up billing on a new hosted account's first call. Uses no credits.",
+      "Show the OpenRankLab connection, scopes and Treg team balance in USD, if configured. This balance check is free. Never ask for a token in the chat.",
     inputSchema: {} as Record<string, never>,
     outputSchema: z.looseObject({
       userEmail: z.string(),
       scopes: z.array(z.string()),
       mode: z.enum(["hosted", "self-hosted", "every-app"]),
       creditsRemaining: z.number().nullable(),
+      tregBalanceUsd: z.number().nullable().optional(),
       ...optionalMetaOutputSchema,
     }),
     annotations: {
@@ -58,6 +60,21 @@ export const whoamiTool = {
       `Mode: ${mode === "every-app" ? "Every App" : mode}`,
       `Scopes: ${auth.scopes.length > 0 ? auth.scopes.join(", ") : "none"}`,
     ];
+    let tregBalanceUsd: number | null = null;
+    if (mode === "self-hosted") {
+      try {
+        tregBalanceUsd = await getTregBalanceUsd();
+        lines.push(
+          tregBalanceUsd === null
+            ? "Treg is optional. Configure a team token in Integrations → Treg."
+            : `Treg team balance: $${tregBalanceUsd.toFixed(2)} USD.`,
+        );
+      } catch {
+        lines.push(
+          "Treg balance unavailable. Use Test connection in Integrations → Treg.",
+        );
+      }
+    }
     if (isHosted) {
       lines.push(
         `Credits remaining: ${creditsRemaining != null ? creditsRemaining.toLocaleString() : "unknown"}`,
@@ -78,6 +95,7 @@ export const whoamiTool = {
         scopes: auth.scopes,
         mode,
         creditsRemaining,
+        ...(mode === "self-hosted" && { tregBalanceUsd }),
       },
     });
   },

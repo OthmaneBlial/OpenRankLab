@@ -55,15 +55,15 @@ export function ExportMenu({
     ) : trigger === "dock" ? (
       <button type="button" className="o-btn o-btn-quiet" />
     ) : (
-      <button
-        type="button"
-        className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label={label}
-      />
+      <button type="button" className="o-btn o-btn-quiet o-sm o-icon-btn" />
     );
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={disabled} render={triggerEl}>
+      <DropdownMenuTrigger
+        aria-label={label}
+        disabled={disabled}
+        render={triggerEl}
+      >
         <DownloadSimpleIcon aria-hidden />
         {trigger === "icon" ? null : (
           <span className={trigger === "dock" ? "o-t" : "o-export-label"}>

@@ -320,6 +320,8 @@ describe("get_search_console_performance", () => {
 
     expect(result.structuredContent).toMatchObject({
       reason: "gsc_oauth_not_configured",
+      setupDocsUrl:
+        "https://github.com/OthmaneBlial/OpenRankLab#google-search-console",
     });
     expect(mocks.GscService.getPerformance).not.toHaveBeenCalled();
   });
@@ -414,6 +416,8 @@ describe("inspect_urls", () => {
 
     expect(result.structuredContent).toMatchObject({
       reason: "gsc_oauth_not_configured",
+      setupDocsUrl:
+        "https://github.com/OthmaneBlial/OpenRankLab#google-search-console",
     });
     expect(mocks.GscService.inspectUrls).not.toHaveBeenCalled();
   });

@@ -39,11 +39,7 @@ import {
 } from "@/server/mcp/output-schemas";
 import { withMcpProjectAuth } from "@/server/mcp/project-auth";
 import { projectIdSchema } from "@/server/mcp/schemas";
-import { buildPlansUrl, PlansLinkSource } from "@/server/mcp/urls";
-import {
-  renderingCostText,
-  renderingEstimateText,
-} from "@/shared/audit-rendering";
+import { renderingCostText } from "@/shared/audit-rendering";
 import {
   AuditRefusalReason,
   auditRefusalReason,
@@ -62,7 +58,6 @@ import {
   FREE_MAX_AUDIT_PAGES,
   MIN_AUDIT_PAGES,
   PAID_MAX_AUDIT_PAGES,
-  RENDERED_CRAWL_TIME_LIMIT_HOURS,
 } from "@/shared/audit-limits";
 import { auditPagesSortFields } from "@/types/schemas/audit";
 
@@ -160,7 +155,7 @@ const runInputSchema = {
     .boolean()
     .optional()
     .describe(
-      `Render JavaScript before auditing, for sites whose content or links load client-side or whose bot protection blocks the plain crawler, or a Shopify store that refuses the plain crawler. Slower. On hosted plans, for 100 pages: ${renderingEstimateText(100)} Hosted plans hold that amount until the audit ends; an account that cannot cover it is refused. A hosted rendered crawl stops after ${RENDERED_CRAWL_TIME_LIMIT_HOURS} hours. Default false.`,
+      `Render JavaScript before auditing, for sites whose content or links load client-side or whose bot protection blocks the plain crawler, or a Shopify store that refuses the plain crawler. Slower. Requires Context.dev and can incur charges per page. Confirm the page limit and cost with the owner before enabling rendering. Default false.`,
     ),
   excludePaths: excludePathsSchema
     .optional()
@@ -292,7 +287,7 @@ export const runSiteAuditTool = {
         ? ` Audits crawl at least ${MIN_AUDIT_PAGES} pages, so this one has a budget of ${maxPages}, not the ${requestedPages} requested.`
         : maxPages < requestedPages
           ? limitTier === "free"
-            ? ` Free plan audits are limited to ${maxPages} pages, so this audit covers at most ${maxPages} of the ${requestedPages} requested. Mention this limit when you report the results. Larger audits need a paid OpenSEO plan. Plans and what they include: ${buildPlansUrl(PlansLinkSource.AuditCap)}`
+            ? ` Free plan audits are limited to ${maxPages} pages, so this audit covers at most ${maxPages} of the ${requestedPages} requested. Mention this limit when you report the results. Check the page budget under Site Audit before running again.`
             : ` Audits are limited to ${maxPages.toLocaleString("en-US")} pages, so this audit covers at most ${maxPages.toLocaleString("en-US")} of the ${requestedPages.toLocaleString("en-US")} requested.`
           : "";
 

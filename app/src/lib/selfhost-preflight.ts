@@ -223,7 +223,7 @@ function checkOptionalFeatures(env: EnvRecord, items: PreflightItem[]): void {
       name: "Search Console",
       level: "info",
       message:
-        "Not configured (optional). See docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md.",
+        "Not configured (optional). Open Integrations → Google Cloud to connect Search Console.",
     });
   }
 

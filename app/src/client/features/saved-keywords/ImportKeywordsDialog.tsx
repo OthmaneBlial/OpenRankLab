@@ -51,7 +51,7 @@ export function ImportKeywordsDialog({
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [tag, setTag] = useState("");
-  const [fetchStats, setFetchStats] = useState(true);
+  const [fetchStats, setFetchStats] = useState(false);
   const listId = useId();
   const tagId = useId();
   const statsId = useId();
@@ -159,8 +159,8 @@ export function ImportKeywordsDialog({
               <b>Fetch volume, difficulty and CPC now</b>
               <small id={statsNoteId}>
                 {fetchStats
-                  ? "Uses credits for each keyword."
-                  : "They’re saved without numbers until you update stats."}
+                  ? "Uses Treg credit for each lookup. Check the team balance first."
+                  : "Save for free. You can update the metrics later with Treg."}
               </small>
             </label>
             <Switch

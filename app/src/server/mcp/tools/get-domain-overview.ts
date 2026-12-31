@@ -47,7 +47,7 @@ export const getDomainOverviewTool = {
   config: {
     title: "Get domain overview",
     description:
-      "Estimate a website's monthly organic search traffic and how many keywords it ranks for. Use it first when researching a domain, the user's own or a competitor's. Costs ~100-300 credits; cached for 12 hours per domain. For the keywords it ranks for, use get_domain_keyword_suggestions; for backlinks, use get_backlinks_overview.",
+      "Estimate a website's monthly organic search traffic and how many keywords it ranks for. Use it first when researching a domain, the user's own or a competitor's. Uses Treg credit for uncached lookups. Results are cached for 12 hours per domain. For the keywords it ranks for, use get_domain_keyword_suggestions; for backlinks, use get_backlinks_overview.",
     inputSchema,
     outputSchema: z
       .object({

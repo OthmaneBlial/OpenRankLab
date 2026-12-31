@@ -18,5 +18,7 @@
 - Distinguished saved credentials from successful provider checks and added guidance for invalid team tokens.
 - Kept the rank history graph and competitor table within narrow screens. Same-day checks show their times.
 - Verified both onboarding paths regardless of which workspace was last selected.
+- Made paid metric retrieval optional when importing a keyword list.
+- Updated agent setup instructions and Google recovery links. The SEO agent can check the Treg team balance in USD with `whoami`.
 
 Read [feature coverage](FEATURE_PARITY.md) for the distinction between source coverage, live checks and services that need operator credentials.

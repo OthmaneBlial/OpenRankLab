@@ -19,7 +19,7 @@ export const getReportFormatTool = {
   config: {
     title: "Get report format",
     description:
-      "Get the current OpenSEO report format: the page's shape (verdict, plan, moves, data), the writing rules, the title rules, and the starter HTML page to copy. Call it once before writing a report for save_report. It replaces any report format, starter template or writing rules in an OpenSEO skill file, which may be out of date. Uses no credits.",
+      "Get the current OpenRankLab report format: the page's shape (verdict, plan, moves, data), the writing rules, the title rules, and the starter HTML page to copy. Call it once before writing a report for save_report. It replaces any report format, starter template or writing rules in an OpenSEO skill file, which may be out of date. Uses no credits.",
     inputSchema: {} as Record<string, never>,
     outputSchema: z.looseObject({
       format: z.string(),

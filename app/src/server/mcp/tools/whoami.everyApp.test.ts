@@ -11,6 +11,9 @@ vi.mock("cloudflare:workers", () => ({ env: workerEnv }));
 vi.mock("@/server/billing/autumn", () => ({
   autumn: { check: vi.fn(), customers: { getOrCreate } },
 }));
+vi.mock("@/server/lib/provider-access", () => ({
+  getTregBalanceUsd: async () => null,
+}));
 vi.mock("@/server/lib/runtime-env", () => ({
   isHostedServerAuthMode: async () => false,
   isEveryAppServerAuthMode: async () => workerEnv.AUTH_MODE === "everyapp",

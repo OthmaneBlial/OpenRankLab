@@ -10,7 +10,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/client/components/ui/popover";
-import { GSC_SELF_HOSTED_SETUP_DOCS_URL } from "@/shared/gsc";
+import { PROJECT_URL } from "@/shared/lab";
 import type { GooglePickerAccount } from "./GooglePropertyPicker";
 
 type AccountsProps = {
@@ -197,7 +197,7 @@ function AccountRow({
           <>
             {" "}
             <a
-              href={`${GSC_SELF_HOSTED_SETUP_DOCS_URL}#troubleshooting`}
+              href={`${PROJECT_URL}#google-cloud`}
               target="_blank"
               rel="noopener noreferrer"
               className="o-ws-link"

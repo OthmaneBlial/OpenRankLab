@@ -25,7 +25,7 @@ export function googleAuthErrorCopy(
       return {
         title: "This account is being deleted",
         description:
-          "You asked us to delete this account, so it can't be signed in to. To keep it, email support@openseo.so before the deletion date.",
+          "This account is scheduled for deletion. Contact the installation owner before the deletion date.",
       };
     // Sign-in with Google or ChatGPT reached an existing account it may not
     // be attached to: the provider hasn't verified the email, or the account
@@ -40,7 +40,7 @@ export function googleAuthErrorCopy(
       return {
         title: "Verify your email with ChatGPT first",
         description:
-          "OpenAI hasn't verified the email on your ChatGPT account, so we can't create an OpenSEO account from it. Verify it in ChatGPT, or sign up with Google or email.",
+          "OpenAI hasn't verified the email on your ChatGPT account, so we can't connect it. Verify it in ChatGPT first.",
       };
     case SIGN_UP_EMAIL_REFUSED_CODE:
       return {
@@ -62,18 +62,24 @@ export function googleAuthErrorCopy(
     case "scope_not_granted":
       return {
         title: `${what} is missing a permission`,
-        description: `OpenSEO didn't get access to your ${providerLabel ?? "Google"} data because a box on Google's permission screen wasn't checked. Try again and check every box before you continue.`,
+        description: `OpenRankLab didn't get access to your ${providerLabel ?? "Google"} data because a box on Google's permission screen wasn't checked. Try again and check every box before you continue.`,
+      };
+    case "oauth_code_verification_failed":
+      return {
+        title: `${what} could not be verified`,
+        description:
+          "Open Integrations → Google Cloud. Check that the client ID and secret belong to the same web client and that the exact callback URL is authorized. Then start a new connection.",
       };
     case "connection_save_failed":
       return {
         title: `${what} didn't finish`,
         description:
-          "We couldn't save the connection. Please try again — if it keeps failing, contact support.",
+          "OpenRankLab could not save this connection. Retry once. If it still fails, check your database migrations and confirm that the original encryption key is still in place.",
       };
     default:
       return {
         title: `${what} didn't finish`,
-        description: `Something went wrong while talking to ${provider}. Please try again — if it keeps failing, contact support.`,
+        description: `Something went wrong while talking to ${provider}. Retry from Integrations. If the app is in Testing, check that your Google account is listed as a test user.`,
       };
   }
 }

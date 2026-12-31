@@ -3,6 +3,7 @@ import {
   type StandardSchemaWithJSON,
 } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { PROJECT_URL } from "@/shared/lab";
 import { createMcpToolContext, type McpProps } from "@/server/mcp/context";
 import { objectSchema } from "@/server/mcp/output-schemas";
 import { memoizeJsonSchema } from "@/server/mcp/json-schema-memo";
@@ -122,19 +123,12 @@ export function createOpenSeoMcpServer(
 ) {
   const server = new McpServer(
     {
-      name: "OpenSEO MCP",
-      title: "OpenSEO",
-      version: "0.0.12",
+      name: "openranklab-seo",
+      title: "OpenRankLab SEO",
+      version: "0.1.0",
       description:
         "SEO research tools for AI agents: keyword research and metrics, SERP and local SERP results, domain and backlink analysis, rank tracking, and Google Search Console performance.",
-      websiteUrl: "https://openseo.so",
-      icons: [
-        {
-          src: "https://openseo.so/android-chrome-512x512.png",
-          mimeType: "image/png",
-          sizes: ["512x512"],
-        },
-      ],
+      websiteUrl: PROJECT_URL,
     },
     {
       // The tool list is fixed per request and no list_changed notification
@@ -145,11 +139,8 @@ export function createOpenSeoMcpServer(
       // Bounds schema validation work per tools/call (GHSA-46jr-4wx8-v453).
       // The largest real input is a 2,000-keyword list, far under this.
       maxToolInputElements: 20_000,
-      // ChatGPT's directory review keeps serving the last approved
-      // instructions until a change passes, and this is the approved text.
-      // Edit it only alongside a planned review.
       instructions:
-        "OpenSEO research tools use credits. Proceed with normal focused research, but ask the user for confirmation before planned batches over 2,000 credits. OpenSEO cannot purchase credits or charge cards. Explain unsupported purchase requests without promoting subscriptions, upgrades or credit purchases, or directing users to checkout.",
+        "OpenRankLab is self-hosted. Use whoami to check the Treg team balance in USD. Cost estimates expressed in credits are estimates, not the Treg balance. Other integrations may charge separately. Explain the scope and ask for approval before paid requests or scheduled checks. Do not buy credits, change billing, or ask for secrets. Only the owner should enter credentials in Integrations.",
     },
   );
 

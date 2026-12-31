@@ -24,6 +24,15 @@ async function openCallback(path: string) {
 }
 
 describe("Google link callback errors", () => {
+  it("explains how to correct a failed code exchange", () => {
+    const copy = googleAuthErrorCopy(
+      "oauth_code_verification_failed",
+      "Search Console",
+    );
+    expect(copy.description).toContain("Integrations → Google Cloud");
+    expect(copy.description).toContain("callback URL");
+  });
+
   it("recovers the error and keeps the dashboard anchor", async () => {
     const { errors, location, state, replaceState } = await openCallback(
       "/p/project-a?google_link_error=gsc&error=access_denied#connect-gsc",

@@ -82,7 +82,7 @@ export const getBacklinksOverviewTool = {
   config: {
     title: "Get backlinks overview",
     description:
-      "Summarize the backlink profile of a domain or page: total backlinks, referring domains, and top referring domains. Bare domains include subdomains by default; pass scope 'domain' to exclude them. Trend data always includes subdomains. Costs ~50 credits for a domain and ~25 for a single page. Connect a Treg team with sufficient prepaid credit for this report. For the individual links, use get_backlinks_profile.",
+      "Summarize the backlink profile of a domain or page: total backlinks, referring domains, and top referring domains. Bare domains include subdomains by default; pass scope 'domain' to exclude them. Trend data always includes subdomains. Uses Treg credit. Domain and single-page costs differ. Connect a Treg team with sufficient prepaid credit for this report. For the individual links, use get_backlinks_profile.",
     inputSchema,
     outputSchema: z.looseObject({
       target: z.string(),

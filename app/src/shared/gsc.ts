@@ -1,3 +1,5 @@
+import { PROJECT_URL } from "./lab";
+
 /** Better Auth providerId for the incremental Google Search Console connection.
  *  Kept in `shared` so both server (auth config, GSC client) and client (connect
  *  button) can reference it without importing the server-only auth config. */
@@ -8,8 +10,7 @@ export const GSC_DATA_SCOPE =
 
 export const GSC_OAUTH_SCOPES = ["openid", "email", GSC_DATA_SCOPE] as const;
 
-export const GSC_SELF_HOSTED_SETUP_DOCS_URL =
-  "https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md";
+export const GSC_SELF_HOSTED_SETUP_DOCS_URL = `${PROJECT_URL}#google-search-console`;
 
 /** Values of the `brandedClassification` dimension, as Google returns them. */
 export const GSC_BRANDED_CLASSIFICATIONS = ["BRANDED", "NON_BRANDED"] as const;

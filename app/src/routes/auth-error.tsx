@@ -40,8 +40,14 @@ function AuthErrorPage() {
           error ? <p className="o-auth-code">Code: {error}</p> : undefined
         }
       >
+        <a
+          href="/integrations?setup=google"
+          className={cn(btnClass("primary", "lg"), "w-full")}
+        >
+          Check Google Cloud settings
+        </a>
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Back to OpenSEO
+          Back to OpenRankLab
         </Link>
       </AuthPageCard>
     </AuthPageShell>

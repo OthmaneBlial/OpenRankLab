@@ -169,7 +169,7 @@ describe("run_site_audit page budget", () => {
       "Free plan audits are limited to 50 pages",
     );
     expect(textContent(result)).toContain(
-      "https://openseo.so/pricing?utm_content=audit_cap",
+      "Check the page budget under Site Audit",
     );
     expect(captureEventMock.mock.calls[0][0].properties).toMatchObject({
       max_pages: 50,

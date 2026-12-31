@@ -1,3 +1,5 @@
+export const PROJECT_URL = "https://github.com/OthmaneBlial/OpenRankLab";
+
 export const providers = {
   google: {
     name: "Google Cloud",

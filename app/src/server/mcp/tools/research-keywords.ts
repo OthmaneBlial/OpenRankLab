@@ -115,7 +115,7 @@ export const researchKeywordsTool = {
   config: {
     title: "Research keywords (bulk)",
     description:
-      "Find keyword ideas for 1-5 seed keywords in one call, each with search volume, keyword difficulty, and CPC. Use it to learn what people search for around a topic. One bad seed won't fail the batch. Costs ~54 credits per seed at the default result limit and ~110 at 500; an obscure seed's fallback lookup adds ~40-95, and countries served from Google Ads data cost a flat ~96, without difficulty or intent. For metrics on keywords you already have, use get_keyword_metrics; for seeds to start from, use get_suggested_keywords.",
+      "Find keyword ideas for 1-5 seed keywords in one call, each with search volume, keyword difficulty, and CPC. Use it to learn what people search for around a topic. One bad seed won't fail the batch. Treg charges depend on the result limit and fallback searches. Countries served from Google Ads data omit difficulty and intent. For metrics on keywords you already have, use get_keyword_metrics; for seeds to start from, use get_suggested_keywords.",
     inputSchema,
     outputSchema: z.looseObject({
       results: z.array(

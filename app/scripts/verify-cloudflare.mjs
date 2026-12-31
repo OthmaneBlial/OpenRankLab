@@ -55,11 +55,16 @@ async function checkMcp(path, tool) {
     assert.ok(!json.error && json.result && !json.result.isError);
     return json.result;
   }
-  await rpc("initialize", {
+  const hello = await rpc("initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
     clientInfo: { name: "OpenRankLab verification", version: "1" },
   });
+  assert.equal(
+    hello.serverInfo.name,
+    path === "/mcp" ? "openranklab-seo" : "openranklab-aso",
+  );
+  if (path === "/mcp") assert.match(hello.instructions, /Treg/);
   await rpc("notifications/initialized");
   const { tools } = await rpc("tools/list");
   assert.ok(tools.some((t) => t.name === tool));
@@ -169,6 +174,15 @@ async function verify() {
     });
   });
   page.setDefaultTimeout(15000);
+  step = "Google recovery link";
+  await page.goto("/auth-error?error=state_mismatch");
+  await page.getByRole("link", { name: "Check Google Cloud settings" }).click();
+  await page.waitForURL(
+    (url) =>
+      url.origin === origin &&
+      url.pathname === "/integrations" &&
+      url.searchParams.get("setup") === "google",
+  );
   for (const [mode, field] of [
     ["Website SEO", "Website URL"],
     ["Mobile App ASO", "Store URL or app ID"],
@@ -258,7 +272,7 @@ async function verify() {
     401,
   );
   console.log(
-    "Verified private routes, owner sign-in and logout, OAuth rejection, both MCP endpoints and eight integration guides on desktop and mobile.",
+    "Verified private routes, owner sign-in and logout, OAuth rejection and recovery, both onboarding paths, both MCP endpoints and eight integration guides on desktop and mobile.",
   );
 }
 try {

@@ -125,7 +125,7 @@ export const getBacklinksProfileTool = {
   config: {
     title: "Get backlinks profile",
     description:
-      "List the individual backlinks of a domain or page: linking and target URLs, anchors, dofollow or nofollow, authority and spam signals, and lost or broken status. Supports filters, sorting, pagination, and a mode of one_per_domain (the default) or as_is. Costs ~30 credits per page of rows. Connect a Treg team with sufficient prepaid credit for this report. For totals and top referring domains, use get_backlinks_overview.",
+      "List the individual backlinks of a domain or page: linking and target URLs, anchors, dofollow or nofollow, authority and spam signals, and lost or broken status. Supports filters, sorting, pagination, and a mode of one_per_domain (the default) or as_is. Each page can consume Treg credit. Connect a Treg team with sufficient prepaid credit for this report. For totals and top referring domains, use get_backlinks_overview.",
     inputSchema,
     outputSchema: z.looseObject({
       target: z.string(),

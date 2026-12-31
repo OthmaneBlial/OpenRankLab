@@ -12,8 +12,12 @@ const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
   kvPut: vi.fn(),
   isHosted: vi.fn(),
+  balance: vi.fn(),
 }));
 
+vi.mock("@/server/lib/provider-access", () => ({
+  getTregBalanceUsd: mocks.balance,
+}));
 vi.mock("cloudflare:workers", () => ({
   env: { KV: { get: mocks.kvGet, put: mocks.kvPut } },
 }));
@@ -33,6 +37,7 @@ const context = makeToolContext();
 
 beforeEach(() => {
   mocks.isHosted.mockResolvedValue(true);
+  mocks.balance.mockResolvedValue(null);
   mocks.kvGet.mockResolvedValue(null);
   mocks.kvPut.mockResolvedValue(undefined);
   mocks.getOrCreate.mockResolvedValue({ id: context.auth.organizationId });
@@ -137,6 +142,29 @@ describe("whoami", () => {
       creditsRemaining: null,
     });
     expect(mocks.check).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 3.75])("reports the Treg team balance %d in USD", async (usd) => {
+    mocks.isHosted.mockResolvedValue(false);
+    mocks.balance.mockResolvedValue(usd);
+    const result = await whoamiTool.handler({}, context);
+    expect(result.structuredContent).toMatchObject({
+      mode: "self-hosted",
+      creditsRemaining: null,
+      tregBalanceUsd: usd,
+    });
+    expect(textContent(result)).toContain(`$${usd.toFixed(2)} USD`);
+    expect(mocks.balance).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps local identity private from the provider and usable during outages", async () => {
+    mocks.isHosted.mockResolvedValue(false);
+    mocks.balance.mockRejectedValue(new Error("provider detail"));
+    const result = await whoamiTool.handler({}, context);
+    expect(result.structuredContent.tregBalanceUsd).toBeNull();
+    expect(textContent(result)).toContain("Test connection");
+    expect(textContent(result)).not.toContain("provider detail");
+    expect(mocks.balance).toHaveBeenCalledWith();
   });
 
   it("avoids Autumn in self-hosted mode", async () => {
