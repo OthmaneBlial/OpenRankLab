@@ -1,3 +1,4 @@
+import { AppError } from "./errors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGscClient, GscApiError, GscTokenError } from "./gscClient";
 
@@ -170,6 +171,15 @@ describe("gscClient", () => {
     await expect(
       createGscClient({ userId: "u1" }).listSites(),
     ).rejects.toBeInstanceOf(GscTokenError);
+  });
+
+  it("reports a temporary token service failure without asking for consent", async () => {
+    mocks.getAccessToken.mockRejectedValue(
+      new AppError("UPSTREAM_UNAVAILABLE"),
+    );
+    await expect(
+      createGscClient({ userId: "u1" }).listSites(),
+    ).rejects.toMatchObject({ name: "GscApiError", status: 503 });
   });
 
   it("reports a token endpoint timeout as an outage, not a revoked grant", async () => {

@@ -1,3 +1,4 @@
+import { AppError } from "./errors";
 import { timeSearch } from "@/server/lib/searchTiming";
 import { getGoogleAccessToken } from "@/server/features/google/googleOAuth";
 import { getGoogleAccessMode } from "@/server/features/google/googleAccess";
@@ -110,6 +111,11 @@ export function createGscClient(opts: {
       // A slow token endpoint is an outage, not a revoked grant: request()
       // reports it as one rather than prompting a reconnect.
       if (error instanceof Error && error.name === "TimeoutError") throw error;
+      if (error instanceof AppError && error.code === "UPSTREAM_UNAVAILABLE")
+        throw new GscApiError(
+          503,
+          "Search Console is temporarily unavailable. Retry shortly.",
+        );
       throw new GscTokenError(
         "Could not mint a Search Console access token (grant revoked or expired).",
         error,

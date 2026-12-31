@@ -107,6 +107,43 @@ describe("getGoogleAccessToken", () => {
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
+  it.each([429, 503])(
+    "keeps the existing grant when Google responds with %i",
+    async (status) => {
+      mocks.selectLimit.mockResolvedValue([
+        { ...grant, accessTokenExpiresAt: null },
+      ]);
+      mocks.fetch.mockResolvedValue(new Response("", { status }));
+      await expect(
+        getGoogleAccessToken({ userId, providerId: "google-analytics" }),
+      ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE" });
+      expect(mocks.fetch.mock.calls[0][1]?.redirect).toBe("error");
+      expect(mocks.updateSet).not.toHaveBeenCalled();
+    },
+  );
+
+  it("updates the deadline when Google rotates a time-limited refresh token", async () => {
+    mocks.selectLimit.mockResolvedValue([
+      { ...grant, accessTokenExpiresAt: null },
+    ]);
+    mocks.fetch.mockResolvedValue(
+      Response.json({
+        access_token: "renewal",
+        refresh_token: "replacement",
+        refresh_token_expires_in: 600,
+      }),
+    );
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockReturnValue(now);
+    await getGoogleAccessToken({ userId, providerId: "google-analytics" });
+    expect(mocks.updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        refreshToken: "replacement",
+        refreshTokenExpiresAt: new Date(now + 600_000),
+      }),
+    );
+  });
+
   it("rejects when Google refuses the refresh", async () => {
     mocks.selectLimit.mockResolvedValue([
       { ...grant, accessTokenExpiresAt: null },

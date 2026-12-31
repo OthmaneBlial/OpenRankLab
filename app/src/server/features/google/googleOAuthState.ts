@@ -63,11 +63,27 @@ export async function getCodeChallenge(verifier: string) {
   return bytesToBase64Url(new Uint8Array(digest));
 }
 
+/** Same-origin path to return to after consent. A pathname can start with
+ *  `//host`, which browsers treat as protocol-relative, so the reduced path is
+ *  re-parsed to prove it still resolves to our origin. */
+function getSafeCallbackPath(callbackURL: string, publicOrigin: string) {
+  try {
+    const url = new URL(callbackURL, publicOrigin);
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    if (url.origin !== publicOrigin) return "/";
+    if (new URL(path, publicOrigin).origin !== publicOrigin) return "/";
+    return path;
+  } catch {
+    return "/";
+  }
+}
+
 /** Persist a fresh state and return the nonce to send to Google. */
 export async function createState(input: {
   provider: GoogleLinkProvider;
   userId: string;
-  callbackPath: string;
+  callbackURL: string;
+  publicOrigin: string;
 }) {
   const state = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
   const now = new Date();
@@ -86,7 +102,7 @@ export async function createState(input: {
     identifier: stateIdentifier(input.provider, state),
     value: JSON.stringify({
       userId: input.userId,
-      callbackPath: input.callbackPath,
+      callbackPath: getSafeCallbackPath(input.callbackURL, input.publicOrigin),
     }),
     expiresAt: new Date(now.getTime() + STATE_TTL_MS),
   });

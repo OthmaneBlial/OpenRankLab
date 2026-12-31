@@ -96,21 +96,6 @@ const googleTokenResponseSchema = z.object({
 
 type GoogleTokenResponse = z.infer<typeof googleTokenResponseSchema>;
 
-/** Same-origin path to return to after consent. A pathname can start with
- *  `//host`, which browsers treat as protocol-relative, so the reduced path is
- *  re-parsed to prove it still resolves to our origin. */
-function getSafeCallbackPath(callbackURL: string, publicOrigin: string) {
-  try {
-    const url = new URL(callbackURL, publicOrigin);
-    const path = `${url.pathname}${url.search}${url.hash}`;
-    if (url.origin !== publicOrigin) return "/";
-    if (new URL(path, publicOrigin).origin !== publicOrigin) return "/";
-    return path;
-  } catch {
-    return "/";
-  }
-}
-
 function getRedirectUri(
   publicOrigin: string,
   integration: GoogleOAuthIntegration,
@@ -188,14 +173,25 @@ async function upsertGrant(input: {
  *  rejects with a TimeoutError instead, which callers must not read as a
  *  revoked grant. */
 async function fetchTokens(params: Record<string, string>) {
-  const response = await fetch(GOOGLE_TOKEN_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(params),
-    signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
-  });
-  if (!response.ok) return null;
-  return googleTokenResponseSchema.parse(await response.json());
+  try {
+    const response = await fetch(GOOGLE_TOKEN_URL, {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(params),
+      signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+    });
+    if (response.ok)
+      return googleTokenResponseSchema.parse(await response.json());
+    await response.body?.cancel();
+    if (response.status === 400 || response.status === 401) return null;
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") throw error;
+  }
+  throw new AppError(
+    "UPSTREAM_UNAVAILABLE",
+    "Google could not renew access. Retry shortly.",
+  );
 }
 
 export async function createGoogleAuthorizationUrl(input: {
@@ -214,7 +210,8 @@ export async function createGoogleAuthorizationUrl(input: {
   const state = await createState({
     provider: input.integration.provider,
     userId: input.userId,
-    callbackPath: getSafeCallbackPath(input.callbackURL, input.publicOrigin),
+    callbackURL: input.callbackURL,
+    publicOrigin: input.publicOrigin,
   });
   const url = new URL(GOOGLE_AUTH_URL);
   url.searchParams.set("client_id", config.clientId);
@@ -407,6 +404,13 @@ export async function getGoogleAccessToken(input: {
       ...(tokens.refresh_token
         ? { refreshToken: await encrypt(tokens.refresh_token) }
         : {}),
+      ...(tokens.refresh_token_expires_in
+        ? {
+            refreshTokenExpiresAt: new Date(
+              Date.now() + tokens.refresh_token_expires_in * 1_000,
+            ),
+          }
+        : {}),
       updatedAt: new Date(),
     })
     .where(
@@ -426,6 +430,7 @@ export async function getGoogleAccessToken(input: {
 export async function revokeGoogleToken(token: string): Promise<void> {
   const response = await fetch(GOOGLE_REVOKE_URL, {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ token }),
     signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),

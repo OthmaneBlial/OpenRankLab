@@ -1,3 +1,4 @@
+import { AppError } from "./errors";
 /* eslint-disable max-lines -- one client module per Google integration (gscClient precedent); GA4 spans the Admin and Data APIs */
 import { z } from "zod";
 import { getGoogleAccessToken } from "@/server/features/google/googleOAuth";
@@ -151,7 +152,10 @@ async function getGa4AccessToken(opts: {
   } catch (error) {
     // A slow token endpoint is an outage, not a revoked grant: don't ask the
     // user to reconnect.
-    if (error instanceof Error && error.name === "TimeoutError") {
+    if (
+      (error instanceof Error && error.name === "TimeoutError") ||
+      (error instanceof AppError && error.code === "UPSTREAM_UNAVAILABLE")
+    ) {
       throw new Ga4AdminApiError(
         0,
         "Google Analytics is temporarily unavailable.",
