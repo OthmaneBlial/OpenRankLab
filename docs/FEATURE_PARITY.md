@@ -24,7 +24,7 @@ The reference is the self-hosted source of OpenSEO 0.1.36 and OpenASO 1.0.0. "Ex
 | Reports | Custom reports, reusable templates, rich widgets, HTML, raw data, maps, snapshots, sharing links, embeds, downloads, weekly report workflow and year-in-review | Extracted |
 | Web tools | Scraping, page insights, IndexNow, SERP, jobs, company and people research, website information and MCP access | Extracted |
 | Settings | Currency and unit preferences, theme, website integrations, crawler settings, project-specific options and AI setup | Extracted |
-| Provider access | DataForSEO direct or treg, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Extracted |
+| Provider access | Treg prepaid access, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Extracted |
 | Background work | Audit and rank workflows, local checks, AI checks and retention, cron, watchdog, weekly report generation and caches | Extracted |
 
 ## Mobile ASO
@@ -40,7 +40,7 @@ The reference is the self-hosted source of OpenSEO 0.1.36 and OpenASO 1.0.0. "Ex
 | Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Extracted |
 | Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Extracted |
 | Store data | Google Play pages and public search, Apple Search/Lookup, ratings, hints, public subtitle and review feeds | Extracted |
-| Operator tools | Streamable HTTP MCP, shared read-only treg balance and checkout link, background rank collection and persistence | Extracted |
+| Operator tools | Streamable HTTP MCP, shared read-only Treg balance and checkout link, background rank collection and persistence | Extracted |
 
 ## Scope
 

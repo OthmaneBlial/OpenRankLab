@@ -7,7 +7,7 @@
   <a href="#choose-your-integrations">Integrations</a> &nbsp;·&nbsp;
   <a href="#google-search-console">Search Console</a> &nbsp;·&nbsp;
   <a href="#google-analytics-4">GA4</a> &nbsp;·&nbsp;
-  <a href="#treg">treg</a> &nbsp;·&nbsp;
+  <a href="#treg">Treg</a> &nbsp;·&nbsp;
   <a href="#mobile-apps">App stores</a> &nbsp;·&nbsp;
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
@@ -17,7 +17,7 @@
 **OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) by Ben Senescu.** OpenASO was created by the maintainer of OpenRankLab, inspired by OpenSEO, to bring a similar workflow to mobile apps. See [credits and licenses](#credits-and-licenses) and the [feature inventory](docs/FEATURE_PARITY.md).
 
 > [!NOTE]
-> **Development preview.** The first protected Cloudflare deployment is running. Unified setup, live store tests and Google authorization checks are in progress. This guide describes the integrated workflow. Follow [feature coverage](docs/FEATURE_PARITY.md) for what has been verified before connecting production accounts.
+> **Development preview.** Owner sign-in, the setup wizard and website creation have been checked on Cloudflare. Store coverage and Google authorization are still being verified. Follow [feature coverage](docs/FEATURE_PARITY.md) for what has been verified before connecting production accounts.
 
 | Website SEO | Mobile App ASO |
 | --- | --- |
@@ -51,6 +51,13 @@ npm run access
 > [!IMPORTANT]
 > Keep an encrypted backup of `app/.openranklab/` **and** the four keys. On macOS the keys live in Keychain under `openranklab-owner`, `openranklab-mcp`, `openranklab-encryption` and `openranklab-crawler`. A database backup alone cannot decrypt Google grants. Ordinary deployments reuse the same keys.
 
+<details>
+<summary><strong>See the first-run wizard</strong></summary>
+
+![Choose Website SEO or Mobile App ASO during setup](docs/screenshots/welcome.png)
+
+</details>
+
 ## Choose your integrations
 
 Start with the row for the question you want answered. All accounts and credentials belong to your installation.
@@ -61,7 +68,7 @@ Start with the row for the question you want answered. All accounts and credenti
 | See Google searches and page positions | [Google Cloud](#google-cloud) + [Search Console](#google-search-console) | Access to a verified site |
 | Understand visits after a click | [Google Cloud](#google-cloud) + [GA4](#google-analytics-4) | A GA4 property collecting events |
 | Research apps and competitors | [Google Play or App Store](#mobile-apps) | Public data, no store credentials |
-| Research keywords, domains and backlinks | [treg](#treg) **or** [DataForSEO](#other-providers) | Metered requests |
+| Research keywords, domains and backlinks | [Treg](#treg) · [Check your balance](https://treg.to/app#orgs/billing) | Prepaid team credit |
 | Use an alternate SERP source | [Cloro](#other-providers) | Provider credits |
 | Run AI analysis or render JavaScript | [OpenRouter or Context.dev](#other-providers) | Depends on model or plan |
 | Add map tiles to local reports | [Google Maps](#other-providers) | Billing-enabled Google project |
@@ -205,19 +212,36 @@ Google access tokens normally expire. OpenRankLab requests offline access and re
 - For ongoing access, check **Google Auth Platform → Audience**. If appropriate, move the dedicated client to **In production** and satisfy any verification requirements. Update the status in OpenRankLab, then reconnect to request a fresh grant. Changing a label in OpenRankLab cannot change Google's policy.
 - If access was revoked, reconnect the Google account, reselect the property if needed and refresh the report. Never rotate your encryption key to fix an OAuth error.
 
-### treg
+### Treg
 
-[treg](https://treg.to/) can relay DataForSEO requests using a prepaid team balance. Use it for supported SEO research when you do not have a direct DataForSEO account. Google reports, public app lookups and standard HTML audits work without it.
+**[Open Treg billing ↗](https://treg.to/app#orgs/billing)** &nbsp; · &nbsp; **[Manage API keys ↗](https://treg.to/app#orgs/keys)** &nbsp; · &nbsp; [API reference](https://treg.to/docs)
 
-1. Sign in at [treg](https://treg.to/app). Select the organization or team for this installation.
-2. Open **[Organization billing → balance and top-ups](https://treg.to/app#orgs/billing)**. Review the current balance and the rates for the data you need. Only add funds if you intend to run paid requests.
-3. In the team's token settings, create a dedicated token for OpenRankLab. Copy it privately. Use a team token, never your login password or a Google credential.
-4. In **OpenRankLab → Integrations → treg**, paste the token, save, then select **Test connection**. A successful test returns the USD balance. It does not purchase a keyword report.
-5. Open **Keyword Research**. Check the estimated cost before approving a live query. When the balance runs low, **Top up** opens [the billing page](https://treg.to/app#orgs/billing).
+Use **one Treg team token** for keyword volumes, search results, backlinks, domain reports and supported rank checks. Skip this step if you only need Google reports, public app listings or standard HTML audits.
 
-A direct DataForSEO login takes priority if you configure both. A `401` or `403` usually means the token or team access needs attention. A `402` indicates insufficient balance. **Do not retry a paid request blindly.** Check the team usage and billing history first.
+| Step | What to do | How to check |
+| --- | --- | --- |
+| **1 · Choose a team** | [Sign in to Treg](https://treg.to/app) and select the team you want to use. Create a team if you do not have one. | The team name matches the one you want to bill. |
+| **2 · Check credit** | Open [Billing](https://treg.to/app#orgs/billing). Read the balance and usage history. Add funds only if you intend to run paid searches. | The available balance is in USD. You can test a token with an empty balance. |
+| **3 · Create a token** | In [API Keys](https://treg.to/app#orgs/keys), issue a dedicated key named `OpenRankLab`. Save it privately in your password manager. | If the controls are unavailable, ask a team administrator to issue the token. |
+| **4 · Connect** | Open **OpenRankLab → Integrations → Treg**. Paste the token in **Team token**, click **Save credentials**, then **Test connection**. | The test reads the balance with `GET /billing` and does not buy a report. The amount should match the selected team. |
+| **5 · Run a report** | Open a website project and choose **Keyword Research**. Pick a market and check the rate before starting a live search. | Results appear for that market. **Top up** opens [Billing](https://treg.to/app#orgs/billing) when you need more credit. |
 
-The server uses `X-Treg-Token` for [treg REST](https://treg.to/docs), reads `GET /billing` and sends supported research calls under `/call/dataforseo/`. The browser never needs the saved token.
+![Treg integration with links to team billing and API keys](docs/screenshots/treg.png)
+
+> [!TIP]
+> **Keep spending predictable.** Live research and scheduled checks can consume prepaid credits. Start with one keyword. Keep automatic top-ups off unless you explicitly want them. Review your usage before retrying a request that timed out.
+
+<details>
+<summary><strong>Fix a Treg connection or replace a token</strong></summary>
+
+- **401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
+- **402** — Check [the balance](https://treg.to/app#orgs/billing) for the team that issued the token. Pause scheduled checks if you do not want further spend.
+- **Unavailable report** — Treg covers the endpoints in its catalog. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
+- **Rotate a key** — Create the replacement, update OpenRankLab, test the balance, then revoke only the old OpenRankLab key. Never send a token in a support request or AI prompt.
+
+The server supplies `X-Treg-Token` to [Treg REST](https://treg.to/docs). The browser receives connection status and the balance. Existing saved tokens are never returned by the settings API.
+
+</details>
 
 ### Mobile apps
 
@@ -240,8 +264,7 @@ Open **Integrations** and choose the provider. Save a separate key with the smal
 
 | Provider | How to connect | When it costs money |
 | --- | --- | --- |
-| [DataForSEO](https://app.dataforseo.com/api-access) | Open API Access, copy your API login and **API password**, save both, then test account access. The API password may differ from your web login. | Live search, keyword and backlink requests use your provider balance |
-| [Cloro](https://cloro.com/docs/api-reference/endpoint/get-credits) | Create an API key, select Cloro as the search provider if desired and test the balance. Keep a DataForSEO source for other endpoints. | Supported SERP requests consume credits |
+| [Cloro](https://cloro.com/docs/api-reference/endpoint/get-credits) | Create an API key, select Cloro as the search provider if desired and test the balance. Use Treg for other research. | Supported SERP requests consume credits |
 | [OpenRouter](https://openrouter.ai/keys) | Create a restricted key, choose a model ID available to your account, save it and test the key. | Per model, token and rate limits |
 | [Context.dev](https://www.context.dev/) | Create an API key, save it and verify access. Select JavaScript rendering only for pages that need it. | Rendering and provider-backed research can consume credits |
 | [Google Maps](https://console.cloud.google.com/apis/library/tile.googleapis.com) | Use a separate billing-enabled project only if approved. Enable Map Tiles API, restrict the server key to that API and set quotas. Save the key and review the test prompt. | Map sessions and tile usage follow Google's current pricing |
