@@ -1,46 +1,70 @@
 # Feature coverage
 
-The reference is the self-hosted source of OpenSEO 0.1.36 and OpenASO 1.0.0. "Extracted" means the implementation is present in this repository. "Adapted" means the runtime or interface changed. Provider access, browser verification and scheduled execution are separate checks. The tables below include optional features even when their provider is disconnected.
+OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) 0.1.36 by Ben Senescu. OpenASO 1.0.0 was created by the OpenRankLab maintainer, inspired by OpenSEO. This inventory tracks their self-hosted features against the current installation.
+
+**Extracted** means the original implementation is present. **Adapted** indicates changes for authentication, Workers, persistence, provider access or the unified interface. Each row describes the extent of verification. Opening a page checks navigation and rendering. An actual provider result requires a separate check.
+
+[Website SEO](#website-seo) · [Mobile ASO](#mobile-aso) · [Verification](#verification) · [Source index](#source-index)
 
 ## Website SEO
 
 | Area | Inventory | State |
 | --- | --- | --- |
-| Workspace | Create, select, update, archive, restore and delete projects, saved selection, project website, onboarding, menus and theme | Extracted |
-| Project context | Brand and website context, market, location, language, audience, rivals, research goals and history | Extracted |
-| Dashboard | Time series, date range and comparison, search and organic traffic, rankings, audit and activity cards, activation and drill-downs | Extracted |
-| Keyword research | Keyword and bulk input, language and country, volume, CPC, difficulty, intent, trends, suggestions, related terms, questions, SERPs, filters and exports | Extracted |
-| Saved keywords | Lists, search, tags, selection, removals and transfers to tracking | Extracted |
-| Domain overview | Domain, subdomains, subfolder and exact URL scopes, organic metrics, competitors, page and keyword tables, market and sorting | Extracted |
-| Backlinks | Link and referring-domain profile, summaries, filters, anchored links, drill-downs, pagination, downloadable results and saved lookups | Extracted |
-| SERP tracking | Multiple trackers, devices, market and location, schedules, history and movement charts, share of voice, competitors, pins, costs and manual checks | Extracted |
-| Local SEO | Business and location selection, grids, distance units, maps and tiles, local competitors, rank heatmaps, schedules and run history | Extracted |
-| Site audit | Crawl scope, rate, page limit, robots and sitemaps, redirects, canonicals, structured data, content, internal links, duplicate and cross-page analysis, health score, issue detail and fixes | Extracted |
-| Audit operations | HTML and optional JavaScript rendering, signed crawler access, Lighthouse, run comparison, progress, cancellation, stale run handling, recurring audits, exports and cleanup | Extracted |
-| Search Console | OAuth, properties, account and project links, queries, pages, date comparisons, countries, devices, trends, brand filters, AI search, recommendations and exports | Extracted |
-| Analytics | GA4 OAuth, accounts, properties, traffic, landing pages, conversions, engagement, audience, ecommerce, events, site search, opportunities and date comparisons | Extracted |
-| Other analytics | Plausible, PostHog and Umami connection forms, encrypted keys, hosted or supported custom origins, connection testing, property selection and disconnection | Extracted |
-| AI search | Brand lookup, prompt explorer, visibility research, keyword tracking, citations, responses, competitor mentions, trend charts, schedules and export retention | Extracted |
-| Reports | Custom reports, reusable templates, rich widgets, HTML, raw data, maps, snapshots, sharing links, embeds, downloads, weekly report workflow and year-in-review | Extracted |
-| Web tools | Scraping, page insights, IndexNow, SERP, jobs, company and people research, website information and MCP access | Extracted |
-| Settings | Currency and unit preferences, theme, website integrations, crawler settings, project-specific options and AI setup | Extracted |
-| Provider access | Treg prepaid access, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Extracted |
-| Background work | Audit and rank workflows, local checks, AI checks and retention, cron, watchdog, weekly report generation and caches | Extracted |
+| Workspace | Create, select, update, archive, restore and delete projects, saved selection, project website, onboarding, menus and theme | Adapted · sign-in, creation, switch and restore verified on Workers |
+| Project context | Brand and website context, market, location, language, audience, rivals, research goals and history | Extracted · editor opened |
+| Dashboard | Time series, date range and comparison, search and organic traffic, rankings, audit and activity cards, activation and drill-downs | Adapted · navigation and empty states checked. Live Google series await consent |
+| Keyword research | Keyword and bulk input, language and country, volume, CPC, difficulty, intent, trends, suggestions, related terms, questions, SERPs, filters and exports | Adapted · Treg setup and missing-key recovery verified. Paid lookup pending |
+| Saved keywords | Lists, search, tags, selection, removals and transfers to tracking | Extracted · screen opened. Full workflow needs research data |
+| Domain overview | Domain, subdomains, subfolder and exact URL scopes, organic metrics, competitors, page and keyword tables, market and sorting | Adapted · screen opened. Paid Treg data required |
+| Backlinks | Link and referring-domain profile, summaries, filters, anchored links, drill-downs, pagination, downloadable results and saved lookups | Adapted · screen opened. Paid Treg data required |
+| SERP tracking | Multiple trackers, devices, market and location, schedules, history and movement charts, share of voice, competitors, pins, costs and manual checks | Adapted · screen opened. Live scheduled runs need provider credit |
+| Local SEO | Business and location selection, grids, distance units, maps and tiles, local competitors, rank heatmaps, schedules and run history | Extracted · screen opened. Maps and live ranks need credentials |
+| Site audit | Crawl scope, rate, page limit, robots and sitemaps, redirects, canonicals, structured data, content, internal links, duplicate and cross-page analysis, health score, issue detail and fixes | Adapted · HTML audit completed on Workers. Issues and recommendations displayed |
+| Audit operations | HTML and optional JavaScript rendering, signed crawler access, Lighthouse, run comparison, progress, cancellation, stale run handling, recurring audits, exports and cleanup | Adapted · CSV downloaded. External rendering, Lighthouse and recurrence need further checks |
+| Search Console | OAuth, properties, account and project links, queries, pages, date comparisons, countries, devices, trends, brand filters, AI search, recommendations and exports | Adapted · guide, OAuth request, rejection and replay checks passed. Live account pending |
+| Analytics | GA4 OAuth, accounts, properties, traffic, landing pages, conversions, engagement, audience, ecommerce, events, site search, opportunities and date comparisons | Adapted · guide, OAuth request, rejection and replay checks passed. Live GA4 account pending |
+| Other analytics | Plausible, PostHog and Umami connection forms, encrypted keys, hosted or supported custom origins, connection testing, property selection and disconnection | Extracted · provider credentials required for end-to-end testing |
+| AI search | Brand lookup, prompt explorer, visibility research, keyword tracking, citations, responses, competitor mentions, trend charts, schedules and export retention | Adapted · screens opened. Live completion and paid research require keys |
+| Reports | Custom reports, reusable templates, rich widgets, HTML, raw data, maps, snapshots, sharing links, embeds, downloads, weekly report workflow and year-in-review | Extracted · screen opened. Owner-only access applies to links and embeds. Hosted mail delivery inactive |
+| Web tools | Scraping, page insights, IndexNow, SERP, jobs, company and people research, website information and MCP access | Extracted · authenticated MCP discovery and read operations verified. Provider calls pending |
+| Settings | Currency and unit preferences, theme, website integrations, crawler settings, project-specific options and AI setup | Adapted · theme and workspace persisted. Encrypted fixture survived redeployment |
+| Provider access | Treg prepaid access, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Adapted · guides checked live. Treg balance and rejection responses tested with simulated requests |
+| Background work | Audit and rank workflows, local checks, AI checks and retention, cron, watchdog, weekly report generation and caches | Adapted · scheduled triggers deployed and an audit workflow completed. Recurring execution is separate |
 
 ## Mobile ASO
 
 | Area | Inventory | State |
 | --- | --- | --- |
-| Portfolio | Multiple applications per store and market, store ID or URL, individual and developer imports, removal, selection, weekly movers | Extracted |
-| Keyword research | Store autocomplete, reach, prefix/position, market strength, weighted popularity and difficulty, opportunity, live top ten and leader | Extracted |
-| Top charts | Free, paid and grossing, country and category, ordering, recurring title words | Extracted |
-| Overview | Metadata, icon, developer, category, price, ratings and histogram, screenshots, installs, version, dates, description and release notes | Extracted |
-| Rank tracking | Add/remove keywords, manual and daily checks, top 30 Play or top 200 iOS, seven-day changes, best position, latest 30 samples, graph and competitor drill-down | Extracted |
-| Reviews | Up to 150 Play or 100 iOS reviews, rating filters, one vote per review, positive and negative token counts | Extracted |
-| Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Extracted |
-| Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Extracted |
-| Store data | Google Play pages and public search, Apple Search/Lookup, ratings, hints, public subtitle and review feeds | Extracted |
-| Operator tools | Streamable HTTP MCP, shared read-only Treg balance and checkout link, background rank collection and persistence | Extracted |
+| Portfolio | Multiple applications per store and market, store ID or URL, individual and developer imports, removal, selection, weekly movers | Adapted · both stores added and reopened. Developer results retrieved |
+| Keyword research | Store autocomplete, reach, prefix/position, market strength, weighted popularity and difficulty, opportunity, live top ten and leader | Adapted · both stores checked. Scores remain estimates |
+| Top charts | Free, paid and grossing, country and category, ordering, recurring title words | Adapted · US charts, sorting and CSV checked on both stores |
+| Overview | Metadata, icon, developer, category, price, ratings and histogram, screenshots, installs, version, dates, description and release notes | Adapted · both public listings checked |
+| Rank tracking | Add/remove keywords, manual and daily checks, top 30 Play or top 200 iOS, seven-day changes, best position, latest 30 samples, graph and competitor drill-down | Adapted · manual checks, saved ranks and CSV verified. Daily selection unit-tested |
+| Reviews | Up to 150 Play or 100 iOS reviews, rating filters, one vote per review, positive and negative token counts | Adapted · review feeds and interface checked on both stores |
+| Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Adapted · results and tabs checked for both stores |
+| Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Adapted · analysis API and listing editor opened for both stores |
+| Store data | Google Play pages and public search, Apple Search/Lookup, ratings, hints, public subtitle and review feeds | Adapted · both stores checked. Apple fallback may return fewer results |
+| Operator tools | Streamable HTTP MCP, shared read-only Treg balance and checkout link, background rank collection and persistence | Adapted · MCP discovery and read operation checked. Real balance needs a Treg token |
+
+## Verification
+
+| Check | Evidence and limits |
+| --- | --- |
+| [Build and CI](../.github/workflows/ci.yml) | Node.js install, Worker bundle, route drift, TypeScript, lint, isolated tests, Compose validation and Linux image build. No live server or provider keys are used in CI |
+| [Cloudflare check](../app/scripts/verify-cloudflare.mjs) | Owner sign-in, unauthorized routes, disallowed signup, origin checks, session logout and replay, OAuth errors, MCP, setup guides, AI copy controls and desktop/mobile navigation |
+| Website and mobile flows | Neutral website, second project, both Facebook storefronts, search and recommendations, reviews, charts, listing analysis, manual rank history, exports and project restoration exercised on Workers |
+| [Google](../app/src/server/features/google/) | Simulated token and migration tests. An isolated placeholder client was saved on a test deployment. Browser interception verified both authorization URLs, read-only scopes, state, PKCE and denial handling. The placeholder was removed. Comparing live analytics, refreshing a real grant and rechecking consent after deployment require a dedicated client |
+| [Treg](../app/src/server/lib/dataforseo/treg.ts) | The gateway accepts versioned provider operations. Tests check destination, headers, refusal handling and free balance lookup. No paid research or automatic top-up was performed |
+| [Persistence](OPERATIONS.md) | Applied migrations skipped on repeated deploys. Neutral website and app projects, ranks, settings and an encrypted credential fixture persisted. A private D1 export restored into an empty in-memory SQLite database with successful integrity and foreign-key checks. Remote disaster recovery remains an operator procedure |
+| [Alternative hosts](HOSTING.md) | Runtime configuration and container build verified. Container, VPS, AWS and Railway startup and persistence need environment-specific verification |
+
+### Known differences
+
+- A single owner controls this installation. Shared report and embed URLs require authorization. Public signup, the hosted payment system, hosted email campaigns and account referrals are inactive.
+- A Treg team token is the only credential for the commercial keyword, domain and backlink feed. The original request schemas and database names remain for compatibility. Live reports depend on Treg coverage. Other optional integrations are independent.
+- ASO uses public store responses. The maximum search depth is a request limit. Store throttling, regional availability and shorter Apple web results can reduce it. Absence from the returned results does not prove a specific lower rank. Rankings and weekly comparisons need observations over time.
+- The scheduler claims up to six due mobile keywords per 15-minute tick, with a 23-hour freshness window and an hour between failed attempts. Large portfolios can take longer. Provider-based website schedules consume credits when enabled.
+- Google reports are fetched through their original reporting services. Connection storage survives Worker updates when the installation keeps the same D1 database and encryption key. Google can still revoke or expire consent. See [reconnect instructions](../README.md#what-if-google-disconnects-after-a-week).
 
 ## Scope
 
@@ -107,7 +131,7 @@ The following operations supplement the feature inventory. Names identify callab
 - [company-research-tools](../app/src/server/mcp/tools/company-research-tools.ts) — `search_news`, `get_brand_profile`
 - [create-project](../app/src/server/mcp/tools/create-project.ts) — `create_project`
 - [create-rank-tracker](../app/src/server/mcp/tools/create-rank-tracker.ts) — `create_rank_tracker`
-- [dataforseo-research-tools](../app/src/server/mcp/tools/dataforseo-research-tools.ts) — `get_ranked_keywords`, `search_local_businesses`, `get_local_serp_results`, `get_google_business_questions`, `find_serp_competitors`, `get_keyword_metrics`
+- [Treg research tools](../app/src/server/mcp/tools/dataforseo-research-tools.ts) — `get_ranked_keywords`, `search_local_businesses`, `get_local_serp_results`, `get_google_business_questions`, `find_serp_competitors`, `get_keyword_metrics`
 - [estimate-rank-tracker-cost](../app/src/server/mcp/tools/estimate-rank-tracker-cost.ts) — `estimate_rank_tracker_cost`
 - [explore-prompt](../app/src/server/mcp/tools/explore-prompt.ts) — `explore_prompt`
 - [get-backlinks-overview](../app/src/server/mcp/tools/get-backlinks-overview.ts) — `get_backlinks_overview`

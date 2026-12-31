@@ -3,12 +3,17 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/OthmaneBlial/OpenRankLab/actions/workflows/ci.yml"><img alt="Build and test status" src="https://github.com/OthmaneBlial/OpenRankLab/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+</p>
+
+<p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
   <a href="#choose-your-integrations">Integrations</a> &nbsp;·&nbsp;
   <a href="#google-search-console">Search Console</a> &nbsp;·&nbsp;
   <a href="#google-analytics-4">GA4</a> &nbsp;·&nbsp;
-  <a href="#treg">Treg</a> &nbsp;·&nbsp;
+  <a href="#treg"><strong>Treg</strong></a> &nbsp;·&nbsp;
   <a href="#mobile-apps">App stores</a> &nbsp;·&nbsp;
+  <a href="docs/HOSTING.md">Self-hosting</a> &nbsp;·&nbsp;
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
@@ -17,7 +22,7 @@
 **OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) by Ben Senescu.** OpenASO was created by the maintainer of OpenRankLab, inspired by OpenSEO, to bring a similar workflow to mobile apps. See [credits and licenses](#credits-and-licenses) and the [feature inventory](docs/FEATURE_PARITY.md).
 
 > [!NOTE]
-> **Release status.** We tested owner sign-in, onboarding, website creation, public store research and rank exports on Cloudflare. Real Google reports require your own OAuth client and consent. See [feature coverage](docs/FEATURE_PARITY.md) for what has been verified.
+> **Try it without a provider account.** Start with a public [app listing](#mobile-apps) or an [HTML audit](#add-a-website). Add [Treg](#treg) for paid SEO research. Connect Google only when you want private site reports. [See which workflows have been verified](docs/FEATURE_PARITY.md#verification).
 
 | Website SEO | Mobile App ASO |
 | --- | --- |
@@ -58,6 +63,10 @@ npm run access
 
 </details>
 
+### Other ways to run OpenRankLab
+
+Follow the [hosting guide](docs/HOSTING.md) for [local development](docs/HOSTING.md#local-development), [Docker Compose](docs/HOSTING.md#docker-compose), [Railway](docs/HOSTING.md#railway), [AWS](docs/HOSTING.md#aws) or a [Linux VPS](docs/HOSTING.md#linux-vps). Cloudflare is the deployed and browser-tested target. CI builds the standalone image. Its other hosting paths are experimental.
+
 ## Choose your integrations
 
 Start with the row for the question you want answered. All accounts and credentials belong to your installation.
@@ -79,6 +88,15 @@ Start with the row for the question you want answered. All accounts and credenti
 Choose **Website SEO** and enter `https://example.com`. The dashboard belongs to that project. Use the project selector to add another site, and check the country and language under **Project settings** before starting keyword research.
 
 In this guide, **example.com is a placeholder**. You can explore a public page, but you cannot verify ownership of the example domain. Use a domain you control for Google. Never install tags or change DNS on someone else's website.
+
+<details>
+<summary><strong>See an example audit in dark mode</strong></summary>
+
+![An HTML audit of example.com with four warnings and a suggested fix](docs/screenshots/audit.png)
+
+Open **Site Audit**, select a completed run and choose an issue to see the affected pages. Use **Copy prompt** for help with a fix or **Export** for a CSV. Review changes before applying them to a live website.
+
+</details>
 
 ### Google Cloud
 
@@ -202,6 +220,17 @@ organic traffic report. Never include credentials or tokens in the transcript.
 
 Google guides for [Analytics setup](https://support.google.com/analytics/answer/9304153?hl=en) and [DebugView](https://support.google.com/analytics/answer/7201382?hl=en).
 
+### Compare the dashboard with Google
+
+Start by checking the project, Google account and property in **Integrations**. Match the dates shown on each card. The default 28-day periods can end on different days.
+
+| OpenRankLab card | Match these settings | What to compare |
+| --- | --- | --- |
+| [Google Search](app/src/server/features/gsc/searchAnalytics.ts) | Search Console → Performance → Search results. Choose Web and the same property. Clear unrelated filters. The default end date is three days before today to allow for reporting lag | Clicks, impressions, click-through rate and average position. Use the report totals. A sum of visible query rows can omit [anonymized searches](https://developers.google.com/search/blog/2022/10/performance-data-deep-dive) |
+| [Organic traffic](app/src/server/features/analytics/analyticsDates.ts) | GA4 → Reports → Acquisition → [Traffic acquisition](https://support.google.com/analytics/answer/12923437?hl=en). Use the same property time zone and the previous 28 complete days through yesterday. Set **Session default channel group** to **Organic Search** | Sessions, active users, engagement rate and key events. A report covering every traffic channel will show different values |
+
+Check for property changes, processing delays, time-zone differences and report filters before reconnecting. Search clicks and analytics sessions measure different events. A click can reach a page without producing a measured session. Keep private report exports and screenshots out of public issues.
+
 ### What if Google disconnects after a week?
 
 Google access tokens normally expire. OpenRankLab requests offline access and renews them on the server. Your encrypted refresh token survives closing the browser, restarting the Worker and deploying a new version.
@@ -210,6 +239,7 @@ Google access tokens normally expire. OpenRankLab requests offline access and re
 
 - To stay in Testing, keep your account on the test-user list and reconnect the affected service when prompted.
 - For ongoing access, check **Google Auth Platform → Audience**. If appropriate, move the dedicated client to **In production** and satisfy any verification requirements. Update the status in OpenRankLab, then reconnect to request a fresh grant. Changing a label in OpenRankLab cannot change Google's policy.
+- If Google is temporarily unavailable or rate-limits a request, wait and retry. Your saved connection remains in place.
 - If access was revoked, reconnect the Google account, reselect the property if needed and refresh the report. Never rotate your encryption key to fix an OAuth error.
 
 ### Treg
@@ -228,15 +258,34 @@ Use **one Treg team token** for keyword volumes, search results, backlinks, doma
 
 ![Treg integration with links to team billing and API keys](docs/screenshots/treg.png)
 
+**Prefer a guided setup?** Choose **Set up with AI** on the Treg screen. The generated prompt points your agent to the correct team pages and leaves key entry and spending under your control.
+
+<details>
+<summary><strong>Copy a Treg setup prompt</strong></summary>
+
+```text
+Help me connect Treg to my own OpenRankLab installation for example.com.
+Open https://treg.to/app#orgs/billing in the browser. Pause for me to sign in
+and select the team. Show me where to check the USD balance and recent usage.
+Open https://treg.to/app#orgs/keys for the same team. Let me create a dedicated
+token named OpenRankLab, store it privately and enter it myself in Integrations
+→ Treg → Team token. Do not view, copy, print or store the token. After I save
+it, use Test connection and compare the balance. Stop there. Do not purchase
+credit, enable auto top-up, schedule checks or run a paid query. Explain how
+to replace a revoked token and how to check billing if the balance is empty.
+```
+
+</details>
+
 > [!TIP]
-> **Keep spending predictable.** Live research and scheduled checks can consume prepaid credits. Start with one keyword. Keep automatic top-ups off unless you explicitly want them. Review your usage before retrying a request that timed out.
+> **Keep spending predictable.** Browser prompts show estimates. Treg bills eligible requests against the selected team. If that team has its own connected provider key, the provider’s terms apply. Review [Treg’s pricing rules](https://treg.to/docs). Live research, agent calls and scheduled checks can consume prepaid credits. Start with one keyword. Keep automatic top-ups off unless you explicitly want them. Review your usage before retrying a request that timed out.
 
 <details>
 <summary><strong>Fix a Treg connection or replace a token</strong></summary>
 
 - **401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
 - **402** — Check [the balance](https://treg.to/app#orgs/billing) for the team that issued the token. Pause scheduled checks if you do not want further spend.
-- **Unavailable report** — Treg covers the endpoints in its catalog. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
+- **Unavailable report** — Check the [Treg catalog](https://treg.to/catalog) for available operations. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
 - **Rotate a key** — Create the replacement, update OpenRankLab, test the balance, then revoke only the old OpenRankLab key. Never send a token in a support request or AI prompt.
 
 The server supplies `X-Treg-Token` to [Treg REST](https://treg.to/docs). The browser receives connection status and the balance. Existing saved tokens are never returned by the settings API.
@@ -332,6 +381,8 @@ A small personal deployment can fit [Cloudflare's free allowances](https://devel
 - A connected provider receives the data needed to answer the action you request. Do not submit confidential terms to a third party without reviewing its policy.
 - Keep secrets out of Git, screenshots, issue reports and AI prompts. Revoke a leaked provider key at the provider, then replace it in Integrations.
 
+See [architecture and dependency decisions](docs/ARCHITECTURE.md) for the request flow, store adapters, provider boundaries and scheduling.
+
 ## Updating
 
 Run these commands from the original checkout. Back up the database and the installation keys before applying migrations.
@@ -341,9 +392,10 @@ npm run backup
 git pull --ff-only
 npm ci
 npm run deploy
+npm run test:e2e
 ```
 
-Keep the printed backup path private. Verify sign-in, a saved project and each connected data source after deployment. If a release fails, restore a compatible Worker version using [Cloudflare rollbacks](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/). Worker rollback does not revert D1. Use [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) for a database incident after preserving the current state.
+The last command checks the deployed Worker using Chrome and your own installation keys. See [operations and recovery](docs/OPERATIONS.md) for backup verification, restoring a checkout, Worker rollback, D1 Time Travel and container snapshots. Keep the printed backup path private. Verify sign-in, a saved project and each connected data source after deployment. If a release fails, restore a compatible Worker version using [Cloudflare rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). Worker rollback does not revert D1. Use [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) for a database incident after preserving the current state.
 
 ## Troubleshooting
 
@@ -359,7 +411,13 @@ Keep the printed backup path private. Verify sign-in, a saved project and each c
 | GA4 looks doubled | Check for a tag in both the template and Tag Manager and verify each navigation in DebugView |
 | App missing or store busy | Check platform, storefront and app ID. Wait before retrying if the store limits requests |
 | No historical rank graph yet | Add a keyword and collect at least two successful observations |
+| Treg token missing or rejected | Click **Connect Treg** in the search error, check the [team key](https://treg.to/app#orgs/keys) and test the connection |
+| Treg balance empty | Check [Billing](https://treg.to/app#orgs/billing) for the team that owns the token. Only add funds if you want to run paid searches |
 | SEO provider unavailable | Check the saved key, account limits and balance. Other independent tools remain available |
+
+## Contributing
+
+Start with [Contributing](.github/CONTRIBUTING.md) and the [feature inventory](docs/FEATURE_PARITY.md). See the [changelog](docs/CHANGELOG.md) for release notes. Report sensitive problems through the [security policy](.github/SECURITY.md). Public issues should include only neutral examples and redacted screenshots.
 
 ## Credits and licenses
 

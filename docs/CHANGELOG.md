@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased
+
+### First public preview
+
+- Combined the website dashboard from OpenSEO and the mobile research tools from OpenASO in a single owner-protected installation.
+- Added a four-step welcome flow, workspace switching, saved preferences and a central integration screen.
+- Added Google Cloud, Search Console and GA4 guides with copyable callbacks, AI setup prompts, read-only OAuth, refresh handling and reminders for expiring grants.
+- Consolidated paid SEO research on Treg. The dashboard links to team billing, key management and connection testing. Public store research works without a token.
+- Adapted Google Play and Apple listing parsers, store searches, keyword scoring, competitor comparisons, reviews, exports and rank history to Workers. Added a public-page fallback when Apple limits its search service.
+- Added Cloudflare provisioning, private sessions, D1 migrations, KV caching, background jobs and isolated audit execution.
+- Added deployment checks, a standalone container build, backup guidance and repeatable browser checks against an installed Worker.
+
+Read [feature coverage](FEATURE_PARITY.md) for the distinction between source coverage, live checks and services that need operator credentials.
