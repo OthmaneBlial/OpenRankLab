@@ -74,6 +74,7 @@ export function objectStore({
         );
       }
       // Never expose a mixture of versions, including when a write fails.
+      // oxlint-disable-next-line openseo/no-direct-batch -- this storage adapter uses D1 atomic batches directly
       await DB.batch(replace);
     },
     async delete(keys) {

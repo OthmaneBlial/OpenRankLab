@@ -1,0 +1,27 @@
+{
+  "name": "openranklab-installer",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "pnpm --dir app install --frozen-lockfile",
+    "setup:cloudflare": "pnpm --dir app run setup:cloudflare",
+    "deploy": "pnpm --dir app run deploy",
+    "access": "pnpm --dir app run access",
+    "backup": "pnpm --dir app run backup",
+    "db:migrate": "pnpm --dir app run db:migrate",
+    "build": "pnpm --dir app run build",
+    "build:standalone": "pnpm --dir app run build:standalone",
+    "test": "pnpm --dir app run test",
+    "test:e2e": "pnpm --dir app run test:e2e",
+    "lint": "pnpm --dir app run lint",
+    "types:check": "pnpm --dir app run types:check",
+    "dev": "pnpm --dir app run dev",
+    "login": "pnpm --dir app exec wrangler login"
+  },
+  "devDependencies": {
+    "pnpm": "10.34.11"
+  }
+}

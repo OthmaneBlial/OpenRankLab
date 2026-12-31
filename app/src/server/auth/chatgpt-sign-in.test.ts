@@ -64,6 +64,15 @@ beforeEach(() => {
     "fetch",
     async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init);
+      if (request.url.endsWith("/openid-configuration"))
+        return Response.json({
+          issuer: "https://auth.openai.com",
+          jwks_uri: "https://auth.openai.com/.well-known/jwks.json",
+          authorization_endpoint:
+            "https://auth.openai.com/api/accounts/authorize",
+          token_endpoint: "https://auth.openai.com/api/accounts/oauth/token",
+          id_token_signing_alg_values_supported: ["RS256"],
+        });
       if (request.url.endsWith("/jwks.json")) return Response.json(jwks);
       tokenRequest = {
         authorization: request.headers.get("authorization"),
@@ -83,10 +92,10 @@ async function signIn(
   options: { issuer?: string; audience?: string; key?: CryptoKey } = {},
 ) {
   const started = await auth.handler(
-    new Request("http://localhost/api/auth/sign-in/oauth2", {
+    new Request("http://localhost/api/auth/sign-in/social", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ providerId: "chatgpt", callbackURL: "/app" }),
+      body: JSON.stringify({ provider: "chatgpt", callbackURL: "/app" }),
     }),
   );
   if (!started.ok) throw new Error(`start refused: ${started.status}`);
@@ -110,7 +119,7 @@ async function signIn(
 
   const callback = await auth.handler(
     new Request(
-      `http://localhost/api/auth/oauth2/callback/chatgpt?code=c&state=${authorization.get("state")}`,
+      `http://localhost/api/auth/callback/chatgpt?code=c&state=${authorization.get("state")}`,
       {
         headers: {
           cookie: started.headers
@@ -169,9 +178,7 @@ it.each([
 ])("refuses an ID token with a %s", async (_name, claims, options) => {
   const { location } = await signIn(claims, options);
 
-  expect(location.searchParams.get("error")).toBe(
-    "oauth_code_verification_failed",
-  );
+  expect(location.searchParams.get("error")).toBe("invalid_code");
   expect(db.user).toEqual([]);
 });
 
@@ -181,7 +188,7 @@ it("creates no account for an email OpenAI has not verified", async () => {
     email_verified: false,
   }));
 
-  expect(location.searchParams.get("error")).toBe("email_not_verified");
+  expect(location.searchParams.get("error")).toBe("unable_to_get_user_info");
   expect(db.user).toEqual([]);
 });
 
@@ -201,7 +208,7 @@ it("links to an existing account with the same email only when OpenAI verified i
     email_verified: false,
   }));
   expect(unverified.location.searchParams.get("error")).toBe(
-    "account_not_linked",
+    "unable_to_get_user_info",
   );
   expect(db.account).toEqual([]);
 

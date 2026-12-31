@@ -22,6 +22,7 @@ export function labDatabase() {
       },
     };
   }
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SQLite implements the subset of D1 used in these unit tests
   const DB = {
     prepare,
     batch: (entries: ReturnType<typeof prepare>[]) =>
