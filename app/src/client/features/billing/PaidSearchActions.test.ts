@@ -10,7 +10,7 @@ it("offers the right Treg recovery without initiating a paid request", () => {
     'href="https://treg.to/app#orgs/billing"',
   );
   expect(renderToStaticMarkup(tregRecovery("TREG_UNAVAILABLE"))).toContain(
-    'href="https://treg.to/docs"',
+    'href="https://treg.to/catalog"',
   );
   expect(tregRecovery("RATE_LIMITED")).toBeNull();
 });

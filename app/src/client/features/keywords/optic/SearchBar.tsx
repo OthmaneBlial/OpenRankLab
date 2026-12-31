@@ -74,7 +74,7 @@ export function SearchBar({ controller, inputRef }: Props) {
                     }}
                   />
                 </label>
-                <div className="o-search-tools">
+                <div className="o-search-tools o-keyword-tools">
                   <span className="o-vsep" aria-hidden />
                   <MarketFields controller={controller} />
                   <span className="o-vsep" aria-hidden />

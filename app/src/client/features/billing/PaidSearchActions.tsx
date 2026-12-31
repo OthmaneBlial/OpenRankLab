@@ -31,7 +31,7 @@ export function tregRecovery(code: ErrorCode | null) {
     return (
       <a
         className={button}
-        href="https://treg.to/docs"
+        href="https://treg.to/catalog"
         target="_blank"
         rel="noreferrer"
       >

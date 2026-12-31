@@ -3319,8 +3319,7 @@ a.o-serp-row:focus-visible .o-ext {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: the market pickers give way (the city label truncates) so the
-   Search button stays inside the bar instead of hanging off its edge. */
+/* Let market pickers shrink before the Search button overflows. */
 @media (max-width: 520px) {
   /* Its own full line under the query, so it can shrink without joining
      the query's line. */
@@ -3343,6 +3342,22 @@ a.o-serp-row:focus-visible .o-ext {
   }
   .o-search-tools .o-btn-primary {
     padding: 0 14px;
+  }
+}
+@media (max-width: 440px) {
+  .o-keyword-tools {
+    height: auto;
+    flex-wrap: wrap;
+  }
+  .o-keyword-tools .o-market {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .o-keyword-tools .o-vsep {
+    display: none;
+  }
+  .o-search-tools.o-keyword-tools .o-btn-quiet .o-lbl {
+    display: inline;
   }
 }
 @media (max-width: 767px) {

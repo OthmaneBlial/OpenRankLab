@@ -27,7 +27,7 @@ export function CostApprovalDialog() {
   return (
     <ConfirmAction
       className="o-area-rank-tracking"
-      title={`Spend up to ${price(usd)}?`}
+      title={`Use about ${price(usd)} in Treg credit?`}
       confirmLabel="Continue"
       tone="default"
       onConfirm={() => answer(true)}
@@ -35,11 +35,11 @@ export function CostApprovalDialog() {
       extra={
         <dl className="rt-cost">
           <div>
-            <dt>Your treg credit</dt>
+            <dt>Treg team balance</dt>
             <dd>{balance === null ? "…" : `$${balance.toFixed(2)}`}</dd>
           </div>
           <div>
-            <dt>This costs up to</dt>
+            <dt>Estimated cost</dt>
             <dd>{price(usd)}</dd>
           </div>
           {balance !== null && balance < usd ? (
@@ -51,7 +51,7 @@ export function CostApprovalDialog() {
             </p>
           ) : (
             <div>
-              <dt>Left after, at least</dt>
+              <dt>Estimated balance</dt>
               <dd>
                 {balance === null ? "…" : `$${(balance - usd).toFixed(2)}`}
               </dd>
@@ -60,7 +60,7 @@ export function CostApprovalDialog() {
         </dl>
       }
     >
-      This needs new data from treg. Nothing is spent if you cancel.
+      This request uses Treg credit. Cancel to skip the paid lookup.
     </ConfirmAction>
   );
 }
