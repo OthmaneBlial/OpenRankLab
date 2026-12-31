@@ -10,7 +10,7 @@ import { ShopifyCrawlWarning } from "@/client/features/audit/results/ShopifyCraw
 import { ShopifyRateLimitAlert } from "@/client/features/audit/results/ShopifyRateLimitAlert";
 import { BotProtectionAdvice } from "@/client/features/audit/shared";
 import { Notice } from "@/client/features/audit/display";
-import { SUPPORT_EMAIL } from "@/client/lib/support";
+import { PROJECT_URL } from "@/client/lib/support";
 import { AuditStatus } from "@/shared/audit-status";
 
 /* ═══════════════ Notices ═══════════════ */
@@ -51,9 +51,14 @@ export function Notices({
         title={`This audit stopped early, after ${fmtInt(data.pageCount)} ${data.pageCount === 1 ? "page" : "pages"}`}
       >
         The results cover everything it crawled before it stopped. Run it again,
-        or email{" "}
-        <a className="o-link" href={`mailto:${SUPPORT_EMAIL}`}>
-          {SUPPORT_EMAIL}
+        or{" "}
+        <a
+          className="o-link"
+          href={`${PROJECT_URL}/issues`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          report a problem without sharing private URLs
         </a>{" "}
         if this keeps happening.
       </Notice>,

@@ -152,7 +152,7 @@ describe("parseDataforseoLighthousePayload", () => {
           strategy: "desktop",
         },
       ),
-    ).toThrow("DataForSEO Lighthouse returned no category scores");
+    ).toThrow("Treg Lighthouse returned no category scores");
   });
 
   it("rejects a report whose audit fields are off-spec", () => {
@@ -181,7 +181,7 @@ describe("parseDataforseoLighthousePayload", () => {
         },
         { url: "https://everyapp.dev/", strategy: "mobile" },
       ),
-    ).toThrow("DataForSEO Lighthouse returned an invalid report");
+    ).toThrow("Treg Lighthouse returned an invalid report");
   });
 
   it("reads audits whose details.items is a single object", () => {

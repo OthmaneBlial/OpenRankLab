@@ -8,7 +8,7 @@ if (!["setup", "deploy", "migrate", "check", "backup"].includes(mode))
   throw Error("Choose setup, deploy, migrate, backup or check.");
 if (!state && mode !== "setup")
   throw Error(
-    "Run pnpm setup:cloudflare first or restore the original .openranklab directory.",
+    "Run npm run setup:cloudflare first or restore the original .openranklab directory.",
   );
 const wrangler = "node_modules/.bin/wrangler";
 process.env.WRANGLER_SEND_METRICS = "false";
@@ -26,9 +26,7 @@ if (!token) {
   }
 }
 if (!token)
-  throw Error(
-    "Run pnpm exec wrangler login, or set CLOUDFLARE_API_TOKEN for this shell.",
-  );
+  throw Error("Run npm run login, or set CLOUDFLARE_API_TOKEN for this shell.");
 const root = "https://api.cloudflare.com/client/v4/accounts";
 async function request(path, body, missing = false) {
   const response = await fetch(root + path, {
@@ -169,18 +167,27 @@ const run = (bin, args) =>
 const remote = ["--remote", "--config", "wrangler.instance.json"];
 if (mode === "setup")
   console.log(
-    "Keep a backup of .openranklab and the four installation keys. Run pnpm run deploy next.",
+    "Keep a backup of .openranklab and the four installation keys. Run npm run deploy next.",
   );
 if (mode === "backup") {
   process.umask(0o077);
-  run(wrangler, [
-    "d1",
-    "export",
-    "DB",
-    ...remote,
-    "--output",
-    directory + "/backup-" + Date.now() + ".sql",
-  ]);
+  const output = directory + "/backup-" + Date.now() + ".sql";
+  // Wrangler prints a signed download URL. Never forward it to a terminal or CI.
+  try {
+    execFileSync(
+      wrangler,
+      ["d1", "export", "DB", ...remote, "--output", output],
+      {
+        stdio: "ignore",
+        env: { ...process.env, CI: "true" },
+      },
+    );
+  } catch {
+    throw Error(
+      "Database export failed. Check Wrangler permissions and disk space.",
+    );
+  }
+  console.log("Private D1 export saved to app/" + output);
 }
 if (mode === "deploy") {
   run("pnpm", ["build"]);
@@ -230,5 +237,7 @@ if (mode === "deploy") {
       if (first) unlinkSync(file);
     }
   }
-  console.log("Deployed " + origin + ". Run npm run access to get the owner key.");
+  console.log(
+    "Deployed " + origin + ". Run npm run access to get the owner key.",
+  );
 }

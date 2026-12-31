@@ -27,7 +27,7 @@ import {
 // a tool here with a verified identity; OpenSEO never speaks MCP for it.
 
 const INSTRUCTIONS =
-  "OpenSEO's research tools call DataForSEO, which bills this organization's DataForSEO account per request through the gateway. Start with list_projects: most tools take a projectId. Ask before planned batches of more than a few hundred keywords or pages.";
+  "OpenRankLab research tools use this team's prepaid Treg balance. Ask before spending credit. Start with list_projects: most tools take a projectId. Ask before planned batches of more than a few hundred keywords or pages.";
 
 function toolContext(user: EveryAppUser, request: Request) {
   return resolveEveryAppUserContext(user).then(

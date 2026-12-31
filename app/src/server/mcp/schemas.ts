@@ -25,7 +25,7 @@ export const locationCodeSchema = z
       "Unsupported location code. Use a country code such as 2840 (United States) or 2826 (United Kingdom); for a city or region, pass locationName from search_serp_locations where the tool accepts it.",
   })
   .describe(
-    "DataForSEO country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable.",
+    "Country location code (e.g. 2840 United States, 2826 United Kingdom). Defaults to the project's default market (see list_projects; editable in project settings). See dataforseo.com/help-center/locations. Some countries (e.g. Iceland, 2352) are served from Google Ads data: keyword volume/CPC/trends work, but keyword difficulty, search intent, and domain analytics are unavailable.",
   );
 
 export const languageCodeSchema = z

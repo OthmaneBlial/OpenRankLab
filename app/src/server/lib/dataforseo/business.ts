@@ -169,7 +169,7 @@ function postedTaskId<T extends DataforseoTaskLike & { id?: string }>(
 ): DataforseoApiResponse<string> {
   const task = assertOk(response, { okTaskStatusCode: 20100 });
   if (!task.id) {
-    throw new AppError("INTERNAL_ERROR", "DataForSEO did not return a task id");
+    throw new AppError("INTERNAL_ERROR", "Treg did not return a task id");
   }
   return { data: task.id, billing: buildTaskBilling(task) };
 }
@@ -272,7 +272,7 @@ export async function fetchBusinessDataTaskResult(input: {
 
   const task = response?.tasks?.[0];
   if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO task_get failed");
+    throw failedResponseError(response, "Treg task_get failed");
   }
 
   if (isTaskInProgress(task)) return { status: "pending", result: null };
@@ -282,7 +282,7 @@ export async function fetchBusinessDataTaskResult(input: {
     if (!isNoResultsTask(task)) {
       throw new AppError(
         "INTERNAL_ERROR",
-        task.status_message || `DataForSEO task failed (${task.status_code})`,
+        task.status_message || `Treg task failed (${task.status_code})`,
       );
     }
     return { status: "completed", result: null };

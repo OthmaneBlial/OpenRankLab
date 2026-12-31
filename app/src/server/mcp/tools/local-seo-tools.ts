@@ -88,7 +88,7 @@ const businessLocationInputSchema = {
   locationCode: locationCodeSchema
     .optional()
     .describe(
-      "DataForSEO location code. Ignored when `near` is set; otherwise defaults to the project's market.",
+      "market location code. Ignored when `near` is set; otherwise defaults to the project's market.",
     ),
   languageCode: languageCodeSchema.optional(),
 } as const;
@@ -854,7 +854,7 @@ async function collectRankGridTask(
   if (!taskId) {
     return {
       status: "failed",
-      message: "DataForSEO did not accept this search.",
+      message: "Treg did not accept this search.",
     };
   }
   for (;;) {
@@ -1074,7 +1074,7 @@ export const getLocalRankGridTool = {
       });
       throw new AppError(
         "UPSTREAM_UNAVAILABLE",
-        `Every grid search failed at DataForSEO: ${failures[0]}`,
+        `Every grid search failed at Treg: ${failures[0]}`,
       );
     }
 

@@ -96,7 +96,7 @@ function pickLatestLlmModelName(
   if (fallbackMatch) return fallbackMatch;
   throw new AppError(
     "UPSTREAM_UNAVAILABLE",
-    `No supported DataForSEO model available for ${slug}`,
+    `No supported Treg model available for ${slug}`,
   );
 }
 

@@ -26,7 +26,7 @@ const classifyAiSearchError = createDataforseoBillingClassifier({
   pathPrefix: "/ai_optimization/",
   billingIssueCode: "AI_SEARCH_BILLING_ISSUE",
   billingIssueMessage:
-    "The connected DataForSEO account has a billing or balance issue",
+    "The upstream service rejected billing. Check Treg billing and the availability of this report.",
 });
 
 const assertOptions = (path: string) =>
@@ -84,7 +84,7 @@ export async function fetchLlmMentionsSearch(input: {
   if (!items.success) {
     throw new AppError(
       "INTERNAL_ERROR",
-      "DataForSEO llm_mentions/search returned an invalid mention items shape",
+      "Treg llm_mentions/search returned an invalid mention items shape",
     );
   }
   return { data: items.data, billing: buildTaskBilling(task) };
@@ -123,7 +123,7 @@ export async function fetchLlmResponse(
   if (!(await isKnownLlmModelName(input.modelSlug, input.modelName))) {
     throw new AppError(
       "VALIDATION_ERROR",
-      `Unsupported DataForSEO model_name "${input.modelName}" for ${input.modelSlug}`,
+      `Unsupported Treg model_name "${input.modelName}" for ${input.modelSlug}`,
     );
   }
 
@@ -176,7 +176,7 @@ export async function fetchLlmResponse(
   if (!result.success) {
     throw new AppError(
       "INTERNAL_ERROR",
-      "DataForSEO llm_responses returned an invalid response shape",
+      "Treg llm_responses returned an invalid response shape",
     );
   }
   return { data: result.data, billing: buildTaskBilling(task) };

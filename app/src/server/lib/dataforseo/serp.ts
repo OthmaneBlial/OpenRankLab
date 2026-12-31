@@ -209,7 +209,7 @@ export async function postRankCheckTasks(input: {
   );
 
   if (!response || response.status_code !== 20000) {
-    throw failedResponseError(response, "DataForSEO task_post failed");
+    throw failedResponseError(response, "Treg task_post failed");
   }
 
   // One response entry per submitted task; accepted entries have status 20100
@@ -287,7 +287,7 @@ async function fetchQueuedSerpTask<T extends z.ZodTypeAny>(
   );
   const task = response?.tasks?.[0];
   if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO task_get failed");
+    throw failedResponseError(response, "Treg task_get failed");
   }
 
   if (isTaskInProgress(task)) {
@@ -301,7 +301,7 @@ async function fetchQueuedSerpTask<T extends z.ZodTypeAny>(
       return {
         status: "failed",
         message:
-          task.status_message || `DataForSEO task failed (${task.status_code})`,
+          task.status_message || `Treg task failed (${task.status_code})`,
       };
     }
     return { status: "completed", items: [] };
@@ -354,7 +354,7 @@ async function postOneSerpTask(
     [task],
   );
   if (!response || response.status_code !== 20000) {
-    throw failedResponseError(response, "DataForSEO task_post failed");
+    throw failedResponseError(response, "Treg task_post failed");
   }
 
   const entry = response.tasks?.[0];
@@ -365,7 +365,7 @@ async function postOneSerpTask(
   if (entry?.status_code !== 20100 || !entry.id) {
     // Charged-task error, so the meter still bills whatever DataForSEO
     // charged, and an uncharged invalid request reads as a validation error.
-    const message = entry?.status_message || "DataForSEO created no task";
+    const message = entry?.status_message || "Treg created no task";
     throw new DataforseoChargedTaskError(
       message,
       billing,
@@ -550,7 +550,7 @@ export async function postLocalSerpTasks(input: {
     })),
   );
   if (!response || response.status_code !== 20000) {
-    throw failedResponseError(response, "DataForSEO task_post failed");
+    throw failedResponseError(response, "Treg task_post failed");
   }
 
   // Cost is summed over every entry, accepted or not, so anything DataForSEO
@@ -578,7 +578,7 @@ export async function postLocalSerpTasks(input: {
     // Charged-task error, so the meter still bills whatever DataForSEO
     // charged, and an uncharged invalid request reads as a validation error.
     const message =
-      response.tasks?.[0]?.status_message || "DataForSEO created no tasks";
+      response.tasks?.[0]?.status_message || "Treg created no tasks";
     throw new DataforseoChargedTaskError(
       message,
       billing,
@@ -637,7 +637,7 @@ export async function postLocalRankCheckTasks(input: {
     })),
   );
   if (!response || response.status_code !== 20000) {
-    throw failedResponseError(response, "DataForSEO task_post failed");
+    throw failedResponseError(response, "Treg task_post failed");
   }
 
   const seen = new Set<string>();
@@ -691,7 +691,7 @@ export async function fetchLocalSerpTaskResult(
   );
   const task = response?.tasks?.[0];
   if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO task_get failed");
+    throw failedResponseError(response, "Treg task_get failed");
   }
 
   if (isTaskInProgress(task)) return { status: "pending" };
@@ -700,8 +700,7 @@ export async function fetchLocalSerpTaskResult(
     if (isNoResultsTask(task)) return { status: "completed", items: [] };
     return {
       status: "failed",
-      message:
-        task.status_message || `DataForSEO task failed (${task.status_code})`,
+      message: task.status_message || `Treg task failed (${task.status_code})`,
     };
   }
   return { status: "completed", items: task.result?.[0]?.items ?? [] };

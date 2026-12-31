@@ -243,7 +243,7 @@ describe("fetchLlmResponse model_name validation", () => {
         // DataForSEO dropped this from its catalog; it must never be dispatched.
         modelName: "claude-sonnet-4-0",
       }),
-    ).rejects.toThrow(/Unsupported DataForSEO model_name/);
+    ).rejects.toThrow(/Unsupported Treg model_name/);
 
     expect(fetchMock).not.toHaveBeenCalled();
   });

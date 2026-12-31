@@ -36,7 +36,7 @@ import {
   formatStartedAt,
 } from "@/client/features/audit/shared";
 import { AuditStatusLabel, errorText } from "@/client/features/audit/display";
-import { SUPPORT_EMAIL } from "@/client/lib/support";
+import { PROJECT_URL } from "@/client/lib/support";
 import { AuditStatus } from "@/shared/audit-status";
 
 type AuditTab = "issues" | "pages" | "performance";
@@ -384,9 +384,14 @@ function FailedEmpty({
         title="This audit stopped before it crawled any pages"
         actions={<RerunButton projectId={projectId} data={data} />}
       >
-        Run it again, or email{" "}
-        <a className="o-link" href={`mailto:${SUPPORT_EMAIL}`}>
-          {SUPPORT_EMAIL}
+        Run it again, or{" "}
+        <a
+          className="o-link"
+          href={`${PROJECT_URL}/issues`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          report a problem without sharing private URLs
         </a>{" "}
         if this keeps happening.
         {status.errorCode ? (

@@ -13,27 +13,13 @@ export function DashboardAgentCard({ projectId }: { projectId: string }) {
     <AgentCard
       projectId={projectId}
       icons={ONE_CLICK_INSTALLS.map(({ Icon }) => Icon)}
-      title="Use OpenSEO in ChatGPT or Claude"
-      description="Research keywords and audit your site from the chatbot you already use."
+      title="Use OpenRankLab in your AI agent"
+      description="Connect an MCP client to the private tools on this installation."
     >
-      {ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
-        <a
-          key={agent}
-          className="o-btn o-btn-secondary o-sm"
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() =>
-            captureClientEvent("onboarding:add_to_agent_click", {
-              agent,
-              source: "dashboard",
-            })
-          }
-        >
-          <Icon aria-hidden />
-          Add to {name}
-        </a>
-      ))}
+      <a className="o-btn o-btn-secondary o-sm" href="/ai">
+        <TerminalWindowIcon aria-hidden />
+        Set up your agent
+      </a>
     </AgentCard>
   );
 }
@@ -60,7 +46,7 @@ export function DashboardAgentPromptCard({
     ({ agent }) =>
       grants.length === 0 || grants.some((grant) => grant.webChat === agent),
   );
-  const prompt = `Use OpenSEO to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`;
+  const prompt = `Use OpenRankLab to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`;
 
   return (
     <AgentCard

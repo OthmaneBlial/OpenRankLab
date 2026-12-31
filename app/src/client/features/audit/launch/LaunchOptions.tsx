@@ -318,15 +318,11 @@ function RenderHelp({
   if (canRender === false) {
     return (
       <>
-        This deployment has no browser, so rendering needs a Context.dev API
-        key. Set <code>CONTEXT_API_KEY</code>, restart OpenSEO, then reload.{" "}
-        <a
-          href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#render-javascript-in-site-audits"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Setup guide
-        </a>
+        JavaScript rendering needs a browser. Connect{" "}
+        <a href="/integrations?setup=context" target="_blank" rel="noreferrer">
+          Context.dev in Integrations
+        </a>{" "}
+        or leave rendering off to audit the HTML returned by your site.
       </>
     );
   }

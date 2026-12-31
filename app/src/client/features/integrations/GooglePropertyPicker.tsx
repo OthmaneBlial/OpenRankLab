@@ -22,8 +22,7 @@ import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
 
-const GSC_SETUP_GUIDE_URL =
-  "https://openseo.so/blogs/google-search-console-setup";
+const GSC_SETUP_GUIDE_URL = "/integrations?setup=gsc";
 
 export type GooglePickerSelection = { accountId: string; propertyId: string };
 type Property = {

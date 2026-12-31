@@ -8,7 +8,7 @@ import {
 
 const AGENTS = [
   { name: "Claude Code", Icon: ClaudeIcon },
-  { name: "ChatGPT", Icon: OpenAIIcon },
+  { name: "Codex", Icon: OpenAIIcon },
   { name: "Grok Bot", Icon: GrokIcon },
   { name: "Hermes", Icon: HermesIcon },
   { name: "OpenClaw", Icon: OpenClawIcon },
@@ -25,7 +25,7 @@ export function AgentList() {
           {name}
         </span>
       ))}
-      <span>or any MCP client</span>
+      <span>or a compatible MCP client</span>
     </p>
   );
 }

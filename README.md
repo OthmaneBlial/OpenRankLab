@@ -17,7 +17,7 @@
 **OpenRankLab is based on [OpenSEO](https://github.com/every-app/open-seo) by Ben Senescu.** OpenASO was created by the maintainer of OpenRankLab, inspired by OpenSEO, to bring a similar workflow to mobile apps. See [credits and licenses](#credits-and-licenses) and the [feature inventory](docs/FEATURE_PARITY.md).
 
 > [!NOTE]
-> **Development preview.** Owner sign-in, the setup wizard and website creation have been checked on Cloudflare. Store coverage and Google authorization are still being verified. Follow [feature coverage](docs/FEATURE_PARITY.md) for what has been verified before connecting production accounts.
+> **Release status.** We tested owner sign-in, onboarding, website creation, public store research and rank exports on Cloudflare. Real Google reports require your own OAuth client and consent. See [feature coverage](docs/FEATURE_PARITY.md) for what has been verified.
 
 | Website SEO | Mobile App ASO |
 | --- | --- |
@@ -258,6 +258,15 @@ Choose **Mobile App ASO → Dashboard**. Select a country, paste a store link or
 - **Reviews**, **Competitors** and **Listing** help you find recurring feedback and gaps, then draft copy against store character limits. Drafts never publish to the stores.
 - **Top charts** compares categories and markets. Store availability and rate limits vary. No developer console keys are required for these public views.
 
+<details>
+<summary><strong>See the two Facebook listings side by side</strong></summary>
+
+![The two public Facebook listings and tracked keywords in OpenRankLab](docs/screenshots/stores.png)
+
+This is a live example from the United States storefront. Your results depend on the date and country. If Apple limits its search API, OpenRankLab tries the public listing or search page. A shorter result set can leave an app unlisted even when its rank has not changed.
+
+</details>
+
 ### Other providers
 
 Open **Integrations** and choose the provider. Save a separate key with the smallest available permissions. Test before running a billable report. Confirm current rates in the linked provider dashboard.
@@ -280,6 +289,29 @@ Choose your website and open **Project settings → Integrations**. Connect only
 | [Umami](https://umami.is/docs/api) | Under Settings → API keys, create a key with access to the site. Select Cloud or a compatible self-hosted installation, test and pick your website. |
 
 API access and quotas depend on each provider's plan and server version. Self-hosted URLs must be publicly reachable over HTTPS. Do not expose a private service to bypass the address checks.
+
+### Connect an AI agent
+
+The setup prompts in **Integrations** work without an agent connection. Connect an agent when you want it to query the dashboard directly.
+
+1. Open **Agent setup** in the SEO sidebar. Choose **Copy setup prompt** for Claude Code or Codex, or copy a server URL for manual setup.
+2. Choose a client that supports **Streamable HTTP** with an **Authorization** header. Register only the tools you need. Use your installation’s own origin.
+
+   | Server | URL | First read-only call |
+   | --- | --- | --- |
+   | Website SEO | `https://example.com/mcp` | `list_projects` |
+   | Mobile App ASO | `https://example.com/aso/mcp` | `list_tracked_apps` |
+
+3. For Cloudflare, run `npm run access -- mcp` in the checkout used to install the dashboard. On macOS this copies the separate MCP key. On other platforms it tells you where to find the protected file. For a container, use your deployment’s MCP key.
+4. Save the key in the client’s secret store as `OPENRANKLAB_MCP_TOKEN`. Configure the client to send it as a Bearer token. Never paste an actual key in a chat, a Git file or an issue.
+5. List tools, then try the read-only call above. A `401` usually means the client omitted the Bearer token or sent the owner key. If the client cannot set a header, use another compatible client.
+
+> [!WARNING]
+> The MCP key gives an agent access to private data, project changes and billable operations. Enable approval for writes and paid calls in your client. Keep existing connections separate.
+
+#### Optional OpenSEO skills
+
+The **Skills** tab links to the original [OpenSEO workflows](https://github.com/every-app/open-seo). Review the files and permissions before installing any. The **Copy update prompt** action asks your agent to check for changes and preserve your own edits. Keep the two server URLs and credentials above when using a skill.
 
 ## Architecture and privacy
 

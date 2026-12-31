@@ -95,17 +95,22 @@ describe("DataForSEO through treg", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects sandbox probes without sending a paid request", async () => {
-    const fetchMock = vi.fn<typeof fetch>();
-    vi.stubGlobal("fetch", fetchMock);
-    const request = await getDataforseoFetch();
-    await expect(
-      request(
-        "https://sandbox.dataforseo.com/v3/serp/google/organic/live/advanced",
-      ),
-    ).rejects.toThrow("unavailable through Treg");
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+  it.each([
+    "https://example.com/v3/backlinks/summary/live",
+    "/v3/../billing",
+    "/v3/%2E%2E/billing",
+    "/sandbox/v3/backlinks/summary/live",
+    "/v3/serp/google/locations/us#other",
+  ])(
+    "rejects unsupported operations before sending credit or credentials (%s)",
+    async (path) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal("fetch", fetchMock);
+      const request = await getDataforseoFetch();
+      await expect(request(path)).rejects.toThrow("unavailable through Treg");
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("explains how to replace a rejected token", async () => {
     vi.stubGlobal(

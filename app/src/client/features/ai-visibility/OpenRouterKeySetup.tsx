@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { KeyIcon } from "@phosphor-icons/react";
 import { Btn, btnClass, Panel } from "@/client/components/optic";
 import { GateFrame } from "@/client/features/projects/GateFrame";
@@ -25,13 +24,15 @@ export function OpenRouterKeySetup({
             actually answer, use your Treg balance.
           </p>
           <p>
-            Create a key on OpenRouter, set it as{" "}
-            <code>OPENROUTER_API_KEY</code>, restart OpenSEO, then confirm here.
-            The{" "}
-            <Link to="/help/openrouter-api-key">
-              OpenRouter API key setup guide
-            </Link>{" "}
-            has the steps for each deployment.
+            Save a key in{" "}
+            <a
+              href="/integrations?setup=openrouter"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Integrations → OpenRouter
+            </a>
+            , test the connection, then return here to confirm.
           </p>
           <div className="o-actions">
             <Btn variant="primary" pending={pending} onClick={onConfirm}>

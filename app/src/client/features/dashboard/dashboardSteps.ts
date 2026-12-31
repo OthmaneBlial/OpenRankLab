@@ -41,7 +41,8 @@ export const setupSteps: {
   {
     id: "mcp",
     label: "Connect your AI agent",
-    detail: "Use OpenSEO inside Claude or your favorite agent.",
+    detail:
+      "Connect OpenRankLab to an MCP client such as Claude Code or Codex.",
     icon: TerminalWindowIcon,
     skipLabel: "Skip for now",
   },

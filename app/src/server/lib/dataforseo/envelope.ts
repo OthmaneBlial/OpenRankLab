@@ -107,7 +107,7 @@ export function buildTaskBilling(
   if (!billing) {
     throw new AppError(
       "INTERNAL_ERROR",
-      "DataForSEO task is missing billing metadata (path/cost)",
+      "Treg task is missing billing metadata (path/cost)",
     );
   }
   return billing;
@@ -258,16 +258,13 @@ export function assertOk<T extends DataforseoTaskLike>(
   options: AssertOkOptions = {},
 ): T {
   if (!response) {
-    throw new AppError(
-      "INTERNAL_ERROR",
-      "DataForSEO returned an empty response",
-    );
+    throw new AppError("INTERNAL_ERROR", "Treg returned an empty response");
   }
   const { classify, classifyPath, treatNoResultsAsEmpty, okTaskStatusCode } =
     options;
 
   if (response.status_code !== 20000) {
-    const message = response.status_message || "DataForSEO request failed";
+    const message = response.status_message || "Treg request failed";
     throw (
       classify?.(response.status_code, message, classifyPath ?? "") ??
       failedResponseError(response, message)
@@ -276,13 +273,13 @@ export function assertOk<T extends DataforseoTaskLike>(
 
   const task = response.tasks?.[0];
   if (!task) {
-    throw new AppError("INTERNAL_ERROR", "DataForSEO response missing task");
+    throw new AppError("INTERNAL_ERROR", "Treg response missing task");
   }
 
   if (task.status_code !== (okTaskStatusCode ?? 20000)) {
     if (treatNoResultsAsEmpty && isNoResultsTask(task)) return task;
 
-    const message = task.status_message || "DataForSEO task failed";
+    const message = task.status_message || "Treg task failed";
     const path = classifyPath ?? (task.path ? `/${task.path.join("/")}` : "");
     const classified = classify?.(task.status_code, message, path);
     if (classified) throw classified;
@@ -343,7 +340,7 @@ export function parseTaskItems<T extends z.ZodTypeAny>(
     );
     throw new AppError(
       "INTERNAL_ERROR",
-      `DataForSEO ${endpoint} returned an invalid response shape`,
+      `Treg ${endpoint} returned an invalid response shape`,
     );
   }
   return parsed.data;

@@ -45,7 +45,7 @@ const classifyBacklinksError = createDataforseoBillingClassifier({
   pathPrefix: "/backlinks/",
   billingIssueCode: "BACKLINKS_BILLING_ISSUE",
   billingIssueMessage:
-    "The connected DataForSEO account has a billing or balance issue",
+    "The upstream service rejected billing. Check Treg billing and the availability of this report.",
 });
 
 // DataForSEO ships both the misspelled (`*_reffering_*`) and corrected keys; we
@@ -190,7 +190,7 @@ export async function fetchBacklinksSummary(input: BacklinksRequest) {
       );
       throw new AppError(
         "INTERNAL_ERROR",
-        "DataForSEO backlinks-summary-live returned an invalid response shape",
+        "Treg backlinks-summary-live returned an invalid response shape",
       );
     }
     return {

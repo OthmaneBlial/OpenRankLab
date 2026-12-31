@@ -23,7 +23,7 @@ const projectDomainField = z
 const projectLocationCodeField = z
   .number()
   .int()
-  .refine(isSupportedLocationCode, "Unsupported DataForSEO location code")
+  .refine(isSupportedLocationCode, "Unsupported market location code")
   .optional();
 
 const projectLanguageCodeField = z
@@ -71,7 +71,7 @@ export const setProjectWebsiteSchema = z.object({
   locationCode: z
     .number()
     .int()
-    .refine(isSupportedLocationCode, "Unsupported DataForSEO location code"),
+    .refine(isSupportedLocationCode, "Unsupported market location code"),
   languageCode: z
     .string()
     .refine(isSupportedLanguageCode, "Unsupported language code"),

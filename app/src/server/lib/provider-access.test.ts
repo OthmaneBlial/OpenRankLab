@@ -38,7 +38,7 @@ describe("provider access with the deployment's own keys", () => {
 
     await (
       await getDataforseoFetch()
-    )("https://api.dataforseo.com/v3/x");
+    )("/v3/x");
     const [url, init] = fetchMock.mock.calls.at(-1)!;
     expect(url).toBe("https://treg.to/call/dataforseo/x");
     expect(new Headers(init?.headers).get("X-Treg-Token")).toBe("team-token");
@@ -112,10 +112,10 @@ describe("treg behind the gateway", () => {
     });
 
     const dataforseo = await getDataforseoFetch();
-    const response = await dataforseo(
-      "https://api.dataforseo.com/v3/backlinks/summary/live",
-      { method: "POST", body: "[]" },
-    );
+    const response = await dataforseo("/v3/backlinks/summary/live", {
+      method: "POST",
+      body: "[]",
+    });
 
     expect(await response.json()).toEqual({ status_code: 20000 });
     expect(sent).toEqual([
@@ -165,7 +165,7 @@ describe("whose calls they are, behind the gateway", () => {
     const dataforseo = await serveEveryAppRequest(request, user, () =>
       getDataforseoFetch(),
     );
-    await dataforseo("https://api.dataforseo.com/v3/serp/google/locations/us");
+    await dataforseo("/v3/serp/google/locations/us");
 
     const [call] = sent;
     expect(call.headers.get("x-everyapp-identity")).toBe(token);

@@ -174,7 +174,7 @@ const getRankedKeywordsInputSchema = {
   locationCode: locationCodeSchema
     .optional()
     .describe(
-      "Country-level DataForSEO Labs location code. Defaults to the project's market; takes precedence over the legacy market object.",
+      "Country-level market location code. Defaults to the project's market; takes precedence over the legacy market object.",
     ),
   languageCode: languageCodeSchema
     .optional()
@@ -341,7 +341,7 @@ const findSerpCompetitorsInputSchema = {
   locationCode: locationCodeSchema
     .optional()
     .describe(
-      "Country-level DataForSEO Labs location code. Defaults to the project's market; takes precedence over the legacy market object.",
+      "Country-level market location code. Defaults to the project's market; takes precedence over the legacy market object.",
     ),
   languageCode: languageCodeSchema
     .optional()

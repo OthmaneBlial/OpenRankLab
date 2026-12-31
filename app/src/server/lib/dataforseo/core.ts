@@ -13,7 +13,6 @@ import {
   type DataforseoTaskLike,
 } from "@/server/lib/dataforseo/envelope";
 
-const API_BASE = "https://api.dataforseo.com";
 // Safety ceiling on any live call (Lighthouse is the slowest, ~tens of seconds).
 const DATAFORSEO_REQUEST_TIMEOUT_MS = 60_000;
 // Retry idempotent reads on transient 5xx. Total attempts = retries + 1; the
@@ -38,7 +37,7 @@ function formatDataforseoRequestPath(url: RequestInfo): string {
   try {
     return new URL(rawUrl).pathname;
   } catch {
-    return rawUrl;
+    return rawUrl.split("?", 1)[0];
   }
 }
 
@@ -230,8 +229,7 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
       options.classify,
       options.maxServerErrorRetries,
     );
-    const url = `${API_BASE}${path}`;
-    const response = await doFetch(url, {
+    const response = await doFetch(path, {
       method,
       headers: {
         Accept: "application/json",
@@ -246,7 +244,7 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
     try {
       text = await readDataforseoText(response);
     } catch (error) {
-      throw asDataforseoTimeoutError(error, url);
+      throw asDataforseoTimeoutError(error, path);
     }
     if (text === "") return null;
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the task type is the caller's claim about the payload; billing metadata and item fields are validated downstream (envelope.ts + section Zod schemas)
@@ -291,7 +289,7 @@ export function dataforseoPostResponse(
   );
   // Lighthouse returns an unread body to the memory-limited parser.
   return timeSearch("provider", "lighthouse.headers", () =>
-    doFetch(`${API_BASE}${path}`, {
+    doFetch(path, {
       method: "POST",
       headers: {
         Accept: "application/json",

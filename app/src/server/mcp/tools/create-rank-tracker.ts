@@ -35,7 +35,7 @@ const inputSchema = {
     .max(200)
     .optional()
     .describe(
-      'Exact DataForSEO location name for local rank tracking, e.g. "Catonsville,Maryland,United States". Must come from search_serp_locations; free-form names like "Catonsville, MD" are rejected.',
+      'Exact market location name for local rank tracking, e.g. "Catonsville,Maryland,United States". Must come from search_serp_locations; free-form names like "Catonsville, MD" are rejected.',
     ),
   devices: z
     .enum(["desktop", "mobile", "both"])

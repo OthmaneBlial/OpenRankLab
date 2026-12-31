@@ -19,9 +19,8 @@ import {
   Section,
   WorkspacePage,
 } from "@/client/features/settings/optic/layout";
+import { PROJECT_URL } from "@/client/lib/support";
 import { pageHead } from "@/client/lib/pageHead";
-
-const DOCS_URL = "https://openseo.so/docs/agent-setup";
 
 const COACH_DOCS_URL = "https://openseo.so/docs/skills/seo-coach";
 const SKILLS = [
@@ -73,7 +72,7 @@ function AiPage() {
   return (
     <WorkspacePage
       title="Agent setup"
-      description="The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything."
+      description="Use your own SEO and ASO tools from an agent that supports Streamable HTTP and Bearer authentication."
       nav={
         <NavSeg label="Agent setup sections">
           <Link
@@ -127,13 +126,12 @@ function CoachTip() {
 
 function AgentSetup() {
   const origin = window.location.origin;
-  const mcpUrl = `${origin}/mcp`;
   const prompt = getAgentSetupPrompt(origin);
   return (
     <>
       <Section
         title="Connect your agent"
-        description="Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps."
+        description="Paste the setup prompt into your agent. It contains the two private endpoint URLs and no keys."
         footer={<CoachTip />}
       >
         <div className="o-ws-agent-setup">
@@ -148,7 +146,7 @@ function AgentSetup() {
               onCopy={() => captureClientEvent("mcp:setup_prompt_copy")}
             />
             <a
-              href={`${DOCS_URL}#set-up-your-agent`}
+              href={`${PROJECT_URL}#connect-an-ai-agent`}
               target="_blank"
               rel="noreferrer"
               className="o-btn o-btn-quiet"
@@ -173,7 +171,7 @@ function AgentSetup() {
             onCopy={() => captureClientEvent("mcp:update_prompt_copy")}
           />
           <a
-            href={`${DOCS_URL}#update-your-skills`}
+            href={`${PROJECT_URL}#optional-openseo-skills`}
             target="_blank"
             rel="noreferrer"
             className="o-btn o-btn-quiet"
@@ -185,36 +183,33 @@ function AgentSetup() {
       </Section>
 
       <Section title="Connection details">
-        <Row label="MCP server URL">
-          <div className="o-ws-url">
-            <code>{mcpUrl}</code>
-            <CopyButton
-              value={mcpUrl}
-              successMessage="MCP URL copied"
-              label="Copy MCP URL"
-              variant="quiet"
-              iconOnly
-              onCopy={() => captureClientEvent("mcp:setup_url_copy")}
-            />
-          </div>
-        </Row>
-        {getClientAuthMode() === "cloudflare_access" ? (
-          <div className="o-ws-row-note">
-            <Note>
-              This instance is behind Cloudflare Access, so MCP clients connect
-              through Managed OAuth on your Access application. If a client gets
-              a login page instead of connecting, check that Managed OAuth is
-              on.{" "}
-              <a
-                href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#through-cloudflare-access"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Setup guide
-              </a>
-            </Note>
-          </div>
-        ) : null}
+        {(["/mcp", "/aso/mcp"] as const).map((path) => {
+          const label = path === "/mcp" ? "Website SEO" : "Mobile App ASO";
+          const url = origin + path;
+          return (
+            <Row label={label} key={path}>
+              <div className="o-ws-url">
+                <code>{url}</code>
+                <CopyButton
+                  value={url}
+                  successMessage="MCP URL copied"
+                  label={`Copy ${label} URL`}
+                  variant="quiet"
+                  iconOnly
+                />
+              </div>
+            </Row>
+          );
+        })}
+        <div className="o-ws-row-note">
+          <Note>
+            For Cloudflare, run <code>npm run access -- mcp</code> in the
+            installation folder. Store this separate key in the client’s secret
+            manager as <code>OPENRANKLAB_MCP_TOKEN</code> and send it as a
+            Bearer token. Never paste the key into a chat. Connected agents can
+            change projects and spend Treg credit.
+          </Note>
+        </div>
       </Section>
     </>
   );
@@ -232,7 +227,7 @@ function SkillsList() {
               Install them with <code>npx skills add every-app/open-seo</code>.
             </>
           ) : (
-            "The setup prompt installs these."
+            "These optional OpenSEO skills can also work with the SEO server on this installation."
           )}{" "}
           Run one by name when you want a full report instead of a quick answer.
         </>

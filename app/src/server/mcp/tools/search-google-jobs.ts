@@ -166,7 +166,7 @@ export const searchGoogleJobsTool = {
           String(market.locationCode);
         throw new AppError(
           "VALIDATION_ERROR",
-          `Google Jobs is not available for ${place} (location code ${market.locationCode}). DataForSEO supports Google Jobs only in select countries (such as US 2840, UK 2826, Canada 2124, Germany 2276, France 2250, India 2356).`,
+          `Google Jobs is not available for ${place} (location code ${market.locationCode}). Treg supports Google Jobs only in select countries (such as US 2840, UK 2826, Canada 2124, Germany 2276, France 2250, India 2356).`,
         );
       }
       throw outcome.error;

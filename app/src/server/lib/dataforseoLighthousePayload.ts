@@ -66,28 +66,28 @@ export function parseDataforseoLighthousePayload(
   const parsed = dataforseoLighthouseResponseSchema.safeParse(payload);
   if (!parsed.success) {
     throw new Error(
-      `DataForSEO Lighthouse returned an invalid response: ${summarizeZodIssues(parsed.error)}`,
+      `Treg Lighthouse returned an invalid response: ${summarizeZodIssues(parsed.error)}`,
     );
   }
 
   if (parsed.data.status_code !== 20000) {
     throw new Error(
-      parsed.data.status_message ?? "DataForSEO Lighthouse request failed",
+      parsed.data.status_message ?? "Treg Lighthouse request failed",
     );
   }
 
   const task = parsed.data.tasks?.[0];
   if (!task) {
-    throw new Error("DataForSEO Lighthouse response missing task");
+    throw new Error("Treg Lighthouse response missing task");
   }
 
   if (task.status_code !== 20000) {
-    throw new Error(task.status_message ?? "DataForSEO Lighthouse task failed");
+    throw new Error(task.status_message ?? "Treg Lighthouse task failed");
   }
 
   const result = task.result?.[0];
   if (!result) {
-    throw new Error("DataForSEO Lighthouse response missing result");
+    throw new Error("Treg Lighthouse response missing result");
   }
 
   const fetchedAt = new Date().toISOString();
@@ -123,7 +123,7 @@ export function parseDataforseoLighthousePayload(
   );
   if (allScoresMissing) {
     throw new Error(
-      `DataForSEO Lighthouse returned no category scores for ${storedPayload.metadata.finalUrl}`,
+      `Treg Lighthouse returned no category scores for ${storedPayload.metadata.finalUrl}`,
     );
   }
 
@@ -133,7 +133,7 @@ export function parseDataforseoLighthousePayload(
   const validated = storedLighthousePayloadSchema.safeParse(storedPayload);
   if (!validated.success) {
     throw new Error(
-      `DataForSEO Lighthouse returned an invalid report: ${summarizeZodIssues(validated.error)}`,
+      `Treg Lighthouse returned an invalid report: ${summarizeZodIssues(validated.error)}`,
     );
   }
 

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { AppError } from "@/server/lib/errors";
 
 // Existing request builders use the v3 schema. Only Treg receives network calls.
-const DATAFORSEO_BASE = "https://api.dataforseo.com/v3/";
+const API_VERSION = "/v3/";
 const TREG_DATAFORSEO_BASE = "https://treg.to/call/dataforseo/";
 const TREG_BILLING = "https://treg.to/billing";
 
@@ -25,17 +25,19 @@ export async function fetchTregBalanceUsd(
   return tregBillingSchema.parse(await response.json()).balance_usd;
 }
 
-/** The treg URL for a DataForSEO URL. */
-function tregUrlFor(dataforseoUrl: string): string {
-  // Sandbox requests must never turn into live, billable calls.
-  if (!dataforseoUrl.startsWith(DATAFORSEO_BASE)) {
+// Accept versioned operations only. Never send the team token to a caller's URL.
+function tregUrlFor(path: string): string {
+  if (
+    !path.startsWith(API_VERSION) ||
+    !/^[a-zA-Z0-9_/-]+(?:\?[^#\s]*)?$/.test(path)
+  ) {
     throw new AppError(
       "DATAFORSEO_AUTH_FAILED",
       "This operation is unavailable through Treg.",
       { provider: "treg" },
     );
   }
-  return TREG_DATAFORSEO_BASE + dataforseoUrl.slice(DATAFORSEO_BASE.length);
+  return TREG_DATAFORSEO_BASE + path.slice(API_VERSION.length);
 }
 
 // The refusals treg makes itself that retrying can't fix. Its 429 and 5xx
@@ -68,13 +70,7 @@ function tregRefusalError(response: Response) {
   );
 }
 
-/**
- * A fetch that takes DataForSEO URLs and serves them through treg, sent with
- * `tregFetch`, which puts a treg token on the call: the deployment's own, or
- * on an Every App gateway the gateway's. treg's own refusals (a bad token, an
- * empty balance, a path it doesn't serve) come back as OpenSEO errors;
- * DataForSEO's answers pass through unchanged.
- */
+/** Map the original versioned operation to the matching Treg catalog entry. */
 export function createTregDataforseoFetch(
   tregFetch: typeof fetch,
 ): typeof fetch {

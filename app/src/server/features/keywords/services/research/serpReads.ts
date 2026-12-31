@@ -127,7 +127,7 @@ async function collectSearch<T>(
       status: "failed",
       error: new AppError(
         "UPSTREAM_UNAVAILABLE",
-        `This search failed at DataForSEO: ${outcome.message}`,
+        `This search failed at Treg: ${outcome.message}`,
       ),
     };
   }

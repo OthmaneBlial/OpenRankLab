@@ -121,7 +121,7 @@ export async function postAiTrackingTasks(
     input.tasks.map((task) => aiTrackingTaskBody(input.engine, input, task)),
   );
   if (!response || response.status_code !== 20000) {
-    throw failedResponseError(response, "DataForSEO task_post failed");
+    throw failedResponseError(response, "Treg task_post failed");
   }
   // Cost is summed over every entry, accepted or not, so anything DataForSEO
   // charged is metered.
@@ -173,7 +173,7 @@ export async function fetchAiTrackingTaskResult(input: {
   );
   const task = response?.tasks?.[0];
   if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO task_get failed");
+    throw failedResponseError(response, "Treg task_get failed");
   }
   if (isTaskInProgress(task)) return { status: "pending" };
   return aiTrackingAnswer(task);
@@ -187,8 +187,7 @@ function aiTrackingAnswer(
     const upstream = isUpstreamFailureStatus(task.status_code);
     return {
       status: "failed",
-      message:
-        task.status_message || `DataForSEO task failed (${task.status_code})`,
+      message: task.status_message || `Treg task failed (${task.status_code})`,
       // Like assertOk: the provider's own failure, or a request we got wrong.
       code: upstream ? "UPSTREAM_UNAVAILABLE" : "INTERNAL_ERROR",
       retryable: upstream,
@@ -218,7 +217,7 @@ export async function fetchAiTrackingLiveAnswer(
   });
   const task = response?.tasks?.[0];
   if (!response || response.status_code !== 20000 || !task) {
-    throw failedResponseError(response, "DataForSEO live request failed");
+    throw failedResponseError(response, "Treg live request failed");
   }
   return {
     data: aiTrackingAnswer(task),

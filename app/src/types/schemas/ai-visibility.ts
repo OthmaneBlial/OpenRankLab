@@ -33,7 +33,7 @@ export const aiTrackerPatchSchema = z.object({
     .positive()
     .optional()
     .describe(
-      "Country for collection, as a DataForSEO location code from the project market list (2840 = United States). A new tracker defaults to the project's market. Check capabilities for countries an engine cannot use.",
+      "Country for collection, as a market location code from the project market list (2840 = United States). A new tracker defaults to the project's market. Check capabilities for countries an engine cannot use.",
     ),
   languageCode: z
     .string()
