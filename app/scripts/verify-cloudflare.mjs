@@ -169,10 +169,26 @@ async function verify() {
     });
   });
   page.setDefaultTimeout(15000);
-  step = "setup wizard";
-  await page.goto("/welcome");
-  await page.getByRole("button", { name: "Get started" }).click();
-  await page.getByLabel("Website URL").waitFor();
+  for (const [mode, field] of [
+    ["Website SEO", "Website URL"],
+    ["Mobile App ASO", "Store URL or app ID"],
+  ]) {
+    step = mode + " setup wizard";
+    await page.goto("/welcome");
+    await page.getByRole("button", { name: mode }).click();
+    await page.getByRole("button", { name: "Get started" }).click();
+    const input = page.getByLabel(field);
+    await input.waitFor();
+    if (mode === "Mobile App ASO") {
+      for (const [store, id] of [
+        ["iOS", "284882215"],
+        ["Android", "com.facebook.katana"],
+      ]) {
+        await page.getByRole("button", { name: store, exact: true }).click();
+        assert.equal(await input.inputValue(), id);
+      }
+    }
+  }
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
     for (const name of [

@@ -61,6 +61,10 @@ overrides:
   "jose@6": "6.2.12"
 
 allowBuilds:
+  "@mongodb-js/zstd": false
+  core-js: false
+  core-js-pure: false
+  node-liblzma: false
   esbuild: true
   workerd: true
 

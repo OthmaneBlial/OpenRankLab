@@ -379,8 +379,12 @@ function rankChart(history, store, W) {
   const x = (i) => L + ((t[i] - t0) / (t1 - t0 || 1)) * (W - L - R);
   const y = (r) =>
     r == null ? H - B : T + ((r - lo) / (hi - lo)) * (H - T - B - 12);
-  const short = (ms) =>
-    new Date(ms).toLocaleDateString("en", { day: "numeric", month: "short" });
+  const short = new Intl.DateTimeFormat(
+    "en",
+    new Date(t0).toDateString() === new Date(t1).toDateString()
+      ? { hour: "numeric", minute: "2-digit" }
+      : { day: "numeric", month: "short" },
+  ).format;
   let path = "";
   history.forEach((h, i) => {
     if (h.rank)

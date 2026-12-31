@@ -464,7 +464,11 @@ option {
   grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
 }
 .scroll {
+  position: relative;
   overflow-x: auto;
+}
+tr.detail .scroll {
+  contain: inline-size;
 }
 table {
   width: 100%;
@@ -1181,6 +1185,35 @@ code {
   }
   .shots img {
     height: 230px;
+  }
+}
+@media (max-width: 480px) {
+  th,
+  td {
+    padding-inline: 6px;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 10px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 10px;
+  }
+  .kw {
+    overflow-wrap: anywhere;
+  }
+  tr.detail > td {
+    padding-inline: 10px;
+  }
+  tr.detail td:nth-child(2) {
+    width: 100%;
+  }
+  tr.detail .app {
+    contain: inline-size;
+    min-width: 112px;
+    max-width: none;
+    gap: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
