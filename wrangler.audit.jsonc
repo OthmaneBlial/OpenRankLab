@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openranklab-audit",
+  "main": "src/audit-worker.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "AUTH_MODE": "local_noauth",
+    "DO_NOT_TRACK": "1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openranklab-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle/sqlite"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "openranklab-site-audit",
+      "binding": "SITE_AUDIT_WORKFLOW",
+      "class_name": "SiteAuditWorkflow"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AUDIT_SCRATCHPAD",
+        "class_name": "AuditScratchpad"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "AuditScratchpad"
+      ]
+    }
+  ]
+}

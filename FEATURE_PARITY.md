@@ -1,0 +1,154 @@
+# Feature coverage
+
+The reference is the self-hosted source of OpenSEO 0.1.36 and OpenASO 1.0.0. "Extracted" means the implementation is present in this repository. "Adapted" means the runtime or interface changed. Provider access, browser verification and scheduled execution are separate checks. The tables below include optional features even when their provider is disconnected.
+
+## Website SEO
+
+| Area | Inventory | State |
+| --- | --- | --- |
+| Workspace | Create, select, update, archive, restore and delete projects, saved selection, project website, onboarding, menus and theme | Extracted |
+| Project context | Brand and website context, market, location, language, audience, rivals, research goals and history | Extracted |
+| Dashboard | Time series, date range and comparison, search and organic traffic, rankings, audit and activity cards, activation and drill-downs | Extracted |
+| Keyword research | Keyword and bulk input, language and country, volume, CPC, difficulty, intent, trends, suggestions, related terms, questions, SERPs, filters and exports | Extracted |
+| Saved keywords | Lists, search, tags, selection, removals and transfers to tracking | Extracted |
+| Domain overview | Domain, subdomains, subfolder and exact URL scopes, organic metrics, competitors, page and keyword tables, market and sorting | Extracted |
+| Backlinks | Link and referring-domain profile, summaries, filters, anchored links, drill-downs, pagination, downloadable results and saved lookups | Extracted |
+| SERP tracking | Multiple trackers, devices, market and location, schedules, history and movement charts, share of voice, competitors, pins, costs and manual checks | Extracted |
+| Local SEO | Business and location selection, grids, distance units, maps and tiles, local competitors, rank heatmaps, schedules and run history | Extracted |
+| Site audit | Crawl scope, rate, page limit, robots and sitemaps, redirects, canonicals, structured data, content, internal links, duplicate and cross-page analysis, health score, issue detail and fixes | Extracted |
+| Audit operations | HTML and optional JavaScript rendering, signed crawler access, Lighthouse, run comparison, progress, cancellation, stale run handling, recurring audits, exports and cleanup | Extracted |
+| Search Console | OAuth, properties, account and project links, queries, pages, date comparisons, countries, devices, trends, brand filters, AI search, recommendations and exports | Extracted |
+| Analytics | GA4 OAuth, accounts, properties, traffic, landing pages, conversions, engagement, audience, ecommerce, events, site search, opportunities and date comparisons | Extracted |
+| Other analytics | Plausible, PostHog and Umami connection forms, encrypted keys, hosted or supported custom origins, connection testing, property selection and disconnection | Extracted |
+| AI search | Brand lookup, prompt explorer, visibility research, keyword tracking, citations, responses, competitor mentions, trend charts, schedules and export retention | Extracted |
+| Reports | Custom reports, reusable templates, rich widgets, HTML, raw data, maps, snapshots, sharing links, embeds, downloads, weekly report workflow and year-in-review | Extracted |
+| Web tools | Scraping, page insights, IndexNow, SERP, jobs, company and people research, website information and MCP access | Extracted |
+| Settings | Currency and unit preferences, theme, website integrations, crawler settings, project-specific options and AI setup | Extracted |
+| Provider access | DataForSEO direct or treg, paid-query approval, saved/refresh modes, balance, Cloro SERPs, OpenRouter, Context.dev, Google Maps, PageSpeed and public exchange rates | Extracted |
+| Background work | Audit and rank workflows, local checks, AI checks and retention, cron, watchdog, weekly report generation and caches | Extracted |
+
+## Mobile ASO
+
+| Area | Inventory | State |
+| --- | --- | --- |
+| Portfolio | Multiple applications per store and market, store ID or URL, individual and developer imports, removal, selection, weekly movers | Extracted |
+| Keyword research | Store autocomplete, reach, prefix/position, market strength, weighted popularity and difficulty, opportunity, live top ten and leader | Extracted |
+| Top charts | Free, paid and grossing, country and category, ordering, recurring title words | Extracted |
+| Overview | Metadata, icon, developer, category, price, ratings and histogram, screenshots, installs, version, dates, description and release notes | Extracted |
+| Rank tracking | Add/remove keywords, manual and daily checks, top 30 Play or top 200 iOS, seven-day changes, best position, latest 30 samples, graph and competitor drill-down | Extracted |
+| Reviews | Up to 150 Play or 100 iOS reviews, rating filters, one vote per review, positive and negative token counts | Extracted |
+| Competitors | Similar apps, fallback discovery and missing title/subtitle terms | Extracted |
+| Listing | Length limits, title and subtitle presence, partial word coverage, keyword occurrences and density, tips, suggestions and draft counters | Extracted |
+| Store data | Google Play pages and public search, Apple Search/Lookup, ratings, hints, public subtitle and review feeds | Extracted |
+| Operator tools | Streamable HTTP MCP, shared read-only treg balance and checkout link, background rank collection and persistence | Extracted |
+
+## Scope
+
+The launcher, machine login services, existing databases and cloud snapshots are outside the product. A self-hosted install has its own identity, persistence and secrets. The commercial hosted service's payments, signups, marketing, analytics heartbeat and managed gateway are outside the personal installation. Optional providers are independent. ASO keyword research does not use a paid keyword-volume feed.
+
+## Source index
+
+The following operations supplement the feature inventory. Names identify callable source implementations. Individual operations can require a provider or belong to an upstream hosted mode.
+
+### Server functions
+
+- [account-deletion](src/serverFunctions/account-deletion.ts) — `getAccountDeletionStatus`, `requestAccountDeletion`
+- [ai-search](src/serverFunctions/ai-search.ts) — `explorePrompt`
+- [ai-visibility](src/serverFunctions/ai-visibility.ts) — `generateAiVisibilityPrompts`, `researchAiVisibilityPrompts`, `getAiResearchSetup`, `startAiResearchSetup`, `listAiResearchKeywords`, `updateAiResearchKeywords`, `getAiVisibilityTracker`, `saveAiVisibilityTracker`, `estimateAiVisibilityCost`, `setAiVisibilitySchedule`, `runAiVisibilityCheck`, `getAiVisibilityRun`, `getAiVisibilityResults`, `getAiVisibilitySources`, `getAiVisibilityTrend`, `getAiVisibilityAnswer`, `exportAiVisibilityData`
+- [analytics](src/serverFunctions/analytics.ts) — `getAnalyticsDashboardReport`, `getProjectAnalyticsSources`, `setActiveAnalyticsProvider`
+- [audit](src/serverFunctions/audit.ts) — `startAudit`, `getAuditStatus`, `getAuditSummary`, `getAuditPages`, `getAuditIssues`, `getAuditHistory`, `getCrawlProgress`, `deleteAudit`, `getAuditCapabilities`, `getAuditSchedule`, `saveAuditSchedule`
+- [backlinks](src/serverFunctions/backlinks.ts) — `getBacklinksOverview`, `getBacklinksRows`, `getBacklinksReferringDomains`, `getBacklinksTopPages`
+- [billing](src/serverFunctions/billing.ts) — `getBillingAccount`, `createPlanCheckout`, `reportCheckoutStart`, `previewPlanUpgrade`, `upgradePlan`, `createTopUpCheckout`, `setAutoReload`, `createBillingPortalSession`, `listBillingInvoices`, `setInvoiceEmails`, `getBillingUsage`
+- [config](src/serverFunctions/config.ts) — `getSeoApiKeyStatus`, `getTregBalance`
+- [crawlerAccess](src/serverFunctions/crawlerAccess.ts) — `listCrawlerCredentials`, `saveCrawlerCredential`, `deleteCrawlerCredential`
+- [currency](src/serverFunctions/currency.ts) — `getCurrency`, `setCurrency`
+- [dashboard](src/serverFunctions/dashboard.ts) — `getDashboardActivation`, `getDashboardOverview`, `dismissDashboardAnalyticsCard`, `dismissDashboardAgentCard`, `setDashboardStepDismissed`, `getDashboardKeywords`, `getDashboardBacklinks`, `getDashboardEmergingQueries`, `getDashboardLinkActivity`
+- [distance-unit](src/serverFunctions/distance-unit.ts) — `getDistanceUnit`, `setDistanceUnit`
+- [domain](src/serverFunctions/domain.ts) — `getDomainOverview`, `getDomainKeywordSuggestions`, `getDomainKeywordsPage`, `getDomainPagesPage`
+- [embeds](src/serverFunctions/embeds.ts) — `getEmbedLink`, `setEmbedLink`
+- [everyApp](src/serverFunctions/everyApp.ts) — `getEveryAppAccount`
+- [free-prompts](src/serverFunctions/free-prompts.ts) — `checkFreePrompt`
+- [ga4](src/serverFunctions/ga4.ts) — `getGa4Connection`, `listGa4Properties`, `setGa4Property`, `disconnectGa4`, `startGa4Link`
+- [google-maps](src/serverFunctions/google-maps.ts) — `getLocalMapCopyright`
+- [googleAccounts](src/serverFunctions/googleAccounts.ts) — `getGoogleAccountRemovalImpact`, `removeGoogleAccount`
+- [gsc](src/serverFunctions/gsc.ts) — `getGscGrantStatus`, `getGscConnection`, `listGscSites`, `setGscSite`, `disconnectGsc`, `startGscLink`
+- [indexnow](src/serverFunctions/indexnow.ts) — `getIndexNowSetup`, `checkIndexNowKeyFiles`, `setUpIndexNow`, `submitIndexNowUrls`
+- [keywords](src/serverFunctions/keywords.ts) — `researchKeywords`, `saveKeywords`, `getSavedKeywords`, `exportSavedKeywords`, `updateSavedKeywordTags`, `updateSavedKeywordTag`, `deleteSavedKeywordTag`, `removeSavedKeywords`, `refreshSavedKeywordMetrics`, `getSerpAnalysis`, `getKeywordSuggestions`, `generateKeywordSuggestions`
+- [lighthouse](src/serverFunctions/lighthouse.ts) — `getAuditLighthouseIssues`, `exportAuditLighthouseIssues`
+- [local-seo](src/serverFunctions/local-seo.ts) — `listLocalTrackers`, `lookupLocalBusiness`, `createLocalTracker`, `getLocalTracker`, `updateLocalKeywords`, `updateLocalSettings`, `getScheduledLocalChecksPaused`, `deleteLocalTracker`, `startLocalCheck`, `getLocalScan`
+- [mcp-connections](src/serverFunctions/mcp-connections.ts) — `getMcpConsentRequest`, `getMcpConsentPrompt`, `listMcpConnections`, `revokeMcpConnection`
+- [middleware](src/serverFunctions/middleware.ts) — `globalServerFunctionMiddleware`, `requireAuthenticatedContext`, `requireProjectContext`
+- [onboarding](src/serverFunctions/onboarding.ts) — `getOnboardingAnswers`, `getOnboardingAgent`, `saveOnboardingAnswers`, `dismissGscNudge`
+- [organization](src/serverFunctions/organization.ts) — `getOrganizationContext`, `getTeam`, `switchOrganization`, `switchToProjectOrganization`, `sendTeamInvitation`, `setMemberAccess`, `transferOwnership`
+- [plausible](src/serverFunctions/plausible.ts) — `getPlausibleConnection`, `connectPlausible`, `disconnectPlausible`
+- [posthog](src/serverFunctions/posthog.ts) — `getPosthogConnection`, `listPosthogProjects`, `connectPosthog`, `disconnectPosthog`
+- [product-updates](src/serverFunctions/product-updates.ts) — `setProductUpdatesOptIn`
+- [projectContext](src/serverFunctions/projectContext.ts) — `getProjectContext`, `updateProjectContext`
+- [projectWebsite](src/serverFunctions/projectWebsite.ts) — `saveProjectWebsiteSetup`
+- [projects](src/serverFunctions/projects.ts) — `getProjects`, `createProject`, `updateProject`, `saveOnboardingWebsite`, `archiveProject`, `getArchivedProjects`, `restoreProject`, `deleteArchivedProject`, `getProjectAccess`, `rememberLastProject`
+- [rank-tracking](src/serverFunctions/rank-tracking.ts) — `getRankTrackingConfigs`, `getRankTrackingConfigSummaries`, `getScheduledRankChecksPaused`, `createRankTrackingConfig`, `updateRankTrackingConfig`, `triggerRankCheck`, `getLatestRankResults`, `getLatestRankRun`, `estimateRankCheckCost`, `addTrackingKeywords`, `removeTrackingKeywords`, `setTrackingKeywordsPinned`, `refreshTrackingKeywordMetrics`, `getRankKeywordHistory`, `getRankConfigTrend`, `getRankPositionMatrix`
+- [reportTemplates](src/serverFunctions/reportTemplates.ts) — `listReportTemplates`, `saveReportTemplate`, `deleteReportTemplate`
+- [reports](src/serverFunctions/reports.ts) — `listReports`, `getReport`, `shareReport`, `unshareReport`, `deleteReport`
+- [searchPerformance](src/serverFunctions/searchPerformance.ts) — `getSearchPerformanceReport`, `getSearchPerformanceOpportunities`, `getSearchPerformanceTable`, `exportSearchPerformanceTable`, `getSearchPerformanceChanges`, `getSearchPerformanceDetail`
+- [serp-locations](src/serverFunctions/serp-locations.ts) — `searchSerpLocations`, `prewarmSerpLocations`
+- [stripe-projects](src/serverFunctions/stripe-projects.ts) — `getStripeProjectsLoginAccount`
+- [terms](src/serverFunctions/terms.ts) — `acceptTermsUpdate`
+- [umami](src/serverFunctions/umami.ts) — `getUmamiConnection`, `listUmamiWebsites`, `connectUmami`, `disconnectUmami`
+- [workspace](src/serverFunctions/workspace.ts) — `getWorkspaceMergeStatus`, `mergeLegacyWorkspaces`
+- [wrapped](src/serverFunctions/wrapped.ts) — `getSeoWrapped`, `getSeoWrappedPopup`, `markSeoWrappedSeen`
+
+### SEO MCP tool definitions
+
+- [add-rank-tracking-keywords](src/server/mcp/tools/add-rank-tracking-keywords.ts) — `add_rank_tracking_keywords`
+- [ai-visibility-tools](src/server/mcp/tools/ai-visibility-tools.ts) — `generate_ai_visibility_prompts`, `complete_ai_research_setup`, `research_ai_visibility_prompts`, `get_ai_visibility_tracker`, `save_ai_visibility_tracker`, `estimate_ai_visibility_cost`, `set_ai_visibility_schedule`, `run_ai_visibility_check`, `get_ai_visibility_run`, `get_ai_visibility_results`, `get_ai_visibility_answer`, `get_ai_visibility_sources`, `get_ai_visibility_trend`, `export_ai_visibility_data`
+- [analytics-tools](src/server/mcp/tools/analytics-tools.ts) — `get_analytics_organic_overview`, `get_analytics_organic_landing_pages`, `get_analytics_traffic_acquisition`, `get_analytics_conversions`, `get_google_analytics_page_performance`, `get_search_opportunities`, `get_google_analytics_ecommerce_performance`, `get_google_analytics_site_search`, `get_google_analytics_audience_breakdown`, `get_google_analytics_measurement_health`
+- [archive-project](src/server/mcp/tools/archive-project.ts) — `archive_project`
+- [archive-rank-tracker](src/server/mcp/tools/archive-rank-tracker.ts) — `archive_rank_tracker`
+- [company-research-tools](src/server/mcp/tools/company-research-tools.ts) — `search_news`, `get_brand_profile`
+- [create-project](src/server/mcp/tools/create-project.ts) — `create_project`
+- [create-rank-tracker](src/server/mcp/tools/create-rank-tracker.ts) — `create_rank_tracker`
+- [dataforseo-research-tools](src/server/mcp/tools/dataforseo-research-tools.ts) — `get_ranked_keywords`, `search_local_businesses`, `get_local_serp_results`, `get_google_business_questions`, `find_serp_competitors`, `get_keyword_metrics`
+- [estimate-rank-tracker-cost](src/server/mcp/tools/estimate-rank-tracker-cost.ts) — `estimate_rank_tracker_cost`
+- [explore-prompt](src/server/mcp/tools/explore-prompt.ts) — `explore_prompt`
+- [get-backlinks-overview](src/server/mcp/tools/get-backlinks-overview.ts) — `get_backlinks_overview`
+- [get-backlinks-profile](src/server/mcp/tools/get-backlinks-profile.ts) — `get_backlinks_profile`
+- [get-domain-keyword-suggestions](src/server/mcp/tools/get-domain-keyword-suggestions.ts) — `get_domain_keyword_suggestions`
+- [get-domain-overview](src/server/mcp/tools/get-domain-overview.ts) — `get_domain_overview`
+- [get-local-rank-tracker](src/server/mcp/tools/get-local-rank-tracker.ts) — `get_local_rank_tracker`
+- [get-rank-history](src/server/mcp/tools/get-rank-history.ts) — `get_rank_history`
+- [get-rank-tracker](src/server/mcp/tools/get-rank-tracker.ts) — `get_rank_tracker`
+- [get-report-format](src/server/mcp/tools/get-report-format.ts) — `get_report_format`
+- [get-serp-results](src/server/mcp/tools/get-serp-results.ts) — `get_serp_results`
+- [get-suggested-keywords](src/server/mcp/tools/get-suggested-keywords.ts) — `get_suggested_keywords`
+- [google-connection-tools](src/server/mcp/tools/google-connection-tools.ts) — `list_search_console_sites`, `set_search_console_site`, `list_google_analytics_properties`, `set_google_analytics_property`
+- [list-projects](src/server/mcp/tools/list-projects.ts) — `list_projects`
+- [list-saved-keywords](src/server/mcp/tools/list-saved-keywords.ts) — `list_saved_keywords`
+- [local-seo-tools](src/server/mcp/tools/local-seo-tools.ts) — `get_business_profile`, `get_business_reviews`, `get_business_updates`, `list_business_categories`, `get_local_rank_grid`
+- [people-research-tools](src/server/mcp/tools/people-research-tools.ts) — `search_people`, `enrich_person`
+- [pin-rank-tracking-keywords](src/server/mcp/tools/pin-rank-tracking-keywords.ts) — `pin_rank_tracking_keywords`
+- [project-context](src/server/mcp/tools/project-context.ts) — `get_project_context`, `update_project_context`
+- [project-website](src/server/mcp/tools/project-website.ts) — `research_project_website`, `save_project_website_setup`
+- [remove-rank-tracking-keywords](src/server/mcp/tools/remove-rank-tracking-keywords.ts) — `remove_rank_tracking_keywords`
+- [remove-saved-keywords](src/server/mcp/tools/remove-saved-keywords.ts) — `remove_saved_keywords`
+- [report-sharing-tools](src/server/mcp/tools/report-sharing-tools.ts) — `set_report_sharing`
+- [report-template-tools](src/server/mcp/tools/report-template-tools.ts) — `list_report_templates`, `save_report_template`, `delete_report_template`
+- [report-tools](src/server/mcp/tools/report-tools.ts) — `save_report`, `list_reports`, `get_report`, `delete_report`
+- [research-keywords](src/server/mcp/tools/research-keywords.ts) — `research_keywords`
+- [run-rank-tracker](src/server/mcp/tools/run-rank-tracker.ts) — `run_rank_tracker`
+- [save-keywords](src/server/mcp/tools/save-keywords.ts) — `save_keywords`
+- [scrape-page-tool](src/server/mcp/tools/scrape-page-tool.ts) — `scrape_page`
+- [search-console-tools](src/server/mcp/tools/search-console-tools.ts) — `get_search_console_performance`, `inspect_urls`
+- [search-google-jobs](src/server/mcp/tools/search-google-jobs.ts) — `search_google_jobs`
+- [search-serp-locations](src/server/mcp/tools/search-serp-locations.ts) — `search_serp_locations`
+- [set-rank-tracker-schedule](src/server/mcp/tools/set-rank-tracker-schedule.ts) — `set_rank_tracker_schedule`
+- [site-audit-cleanup-tools](src/server/mcp/tools/site-audit-cleanup-tools.ts) — `list_site_audits`, `delete_site_audit`
+- [site-audit-tools](src/server/mcp/tools/site-audit-tools.ts) — `run_site_audit`, `get_audit_status`, `get_audit_issues`, `get_audit_pages`, `get_audit_lighthouse`
+- [submit-indexnow-urls](src/server/mcp/tools/submit-indexnow-urls.ts) — `submit_indexnow_urls`
+- [update-ai-research-keywords](src/server/mcp/tools/update-ai-research-keywords.ts) — `update_ai_research_keywords`
+- [web-insights-tools](src/server/mcp/tools/web-insights-tools.ts) — `search_companies`, `get_website_styleguide`, `research_web`
+- [web-research-tools](src/server/mcp/tools/web-research-tools.ts) — `search_web`, `map_website`, `crawl_website`
+- [widget-tools](src/server/mcp/tools/widget-tools.ts) — `show_search_console_performance`, `show_serp_results`
+
+### ASO MCP tool definitions
+
+`research_keywords`, `get_keyword_metrics`, `search_store`, `get_app`, `list_developer_apps`, `find_competitors`, `get_reviews`, `get_top_charts`, `analyze_listing`, `get_rank`, `list_tracked_apps`, `track_app`, `add_tracked_keywords`, `remove_tracked_keyword`, `run_rank_check`

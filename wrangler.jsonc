@@ -1,0 +1,73 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openranklab",
+  "main": "src/server.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "AUTH_MODE": "local_noauth",
+    "DO_NOT_TRACK": "1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openranklab-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle/sqlite"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "services": [
+    {
+      "binding": "AUDIT_ENGINE",
+      "service": "openranklab-audit"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "openranklab-site-audit",
+      "binding": "SITE_AUDIT_WORKFLOW",
+      "class_name": "SiteAuditWorkflow",
+      "script_name": "openranklab-audit"
+    },
+    {
+      "name": "openranklab-rank-check",
+      "binding": "RANK_CHECK_WORKFLOW",
+      "class_name": "RankCheckWorkflow"
+    },
+    {
+      "binding": "AI_VISIBILITY_WORKFLOW",
+      "name": "openranklab-ai-visibility",
+      "class_name": "AiVisibilityWorkflow"
+    },
+    {
+      "binding": "LOCAL_RANK_WORKFLOW",
+      "name": "openranklab-local-rank",
+      "class_name": "LocalRankWorkflow"
+    },
+    {
+      "binding": "WEEKLY_REPORT_WORKFLOW",
+      "name": "openranklab-weekly-report",
+      "class_name": "WeeklyReportWorkflow"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/15 * * * *",
+      "17 3 * * *"
+    ]
+  }
+}
