@@ -17,11 +17,11 @@
     "db:generate:pg": "pnpm db:check --before-generate && drizzle-kit generate --config drizzle/pg.config.ts",
     "test:ci": "vitest run --reporter=dot",
     "build": "pnpm build:report-widgets && vite build",
-    "test": "node scripts/test-aso.mjs && vitest run --maxWorkers=3",
+    "test": "node --test scripts/self-host.test.mjs && node scripts/test-aso.mjs && vitest run --maxWorkers=3",
     "dev": "pnpm build:report-widgets && vite dev",
     "setup:cloudflare": "node scripts/cloudflare.mjs setup",
     "deploy": "node scripts/cloudflare.mjs deploy",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/verify-cloudflare.mjs",
     "access": "node scripts/installation.mjs",
     "backup": "node scripts/cloudflare.mjs backup",
     "db:migrate": "node scripts/cloudflare.mjs migrate"

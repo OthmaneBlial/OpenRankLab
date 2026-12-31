@@ -1,5 +1,5 @@
 {
-  "name": "openseo-standalone",
+  "name": "openranklab-standalone",
   "main": "src/standalone-server.ts",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
@@ -45,7 +45,7 @@
   "services": [
     {
       "binding": "AUDIT_ENGINE",
-      "service": "openseo-standalone",
+      "service": "openranklab-standalone",
       "entrypoint": "AuditEngine"
     }
   ],
@@ -56,7 +56,7 @@
     }
   ],
   "triggers": {
-    "crons": ["*/5 * * * *", "17 3 * * *"]
+    "crons": ["*/15 * * * *", "17 3 * * *"]
   },
   "kv_namespaces": [
     {
@@ -71,7 +71,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "openseo-standalone",
+      "database_name": "openranklab-standalone",
       "database_id": "standalone-db",
       "migrations_dir": "drizzle"
     }
@@ -79,7 +79,7 @@
   "r2_buckets": [
     {
       "binding": "R2",
-      "bucket_name": "openseo-standalone"
+      "bucket_name": "openranklab-standalone"
     }
   ]
 }

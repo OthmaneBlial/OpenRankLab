@@ -5,9 +5,11 @@ import { z } from "zod";
 
 const manifest = z.object({
   workflows: z.array(z.object({ binding: z.string(), class_name: z.string() })),
-  durable_objects: z.object({
-    bindings: z.array(z.object({ name: z.string(), class_name: z.string() })),
-  }),
+  durable_objects: z
+    .object({
+      bindings: z.array(z.object({ name: z.string(), class_name: z.string() })),
+    })
+    .default({ bindings: [] }),
   services: z
     .array(z.object({ binding: z.string(), entrypoint: z.string().optional() }))
     .optional(),

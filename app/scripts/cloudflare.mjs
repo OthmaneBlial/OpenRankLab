@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+import { readdirSync, readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { state, directory, keys, saveState, digest } from "./installation.mjs";
 
 const mode = process.argv[2];
@@ -237,7 +238,48 @@ if (mode === "deploy") {
       if (first) unlinkSync(file);
     }
   }
+  await waitForDeployment();
   console.log(
     "Deployed " + origin + ". Run npm run access to get the owner key.",
+  );
+}
+// Workers and their static assets can reach an edge a few seconds apart.
+async function waitForDeployment() {
+  const assets = readdirSync("dist/client/assets").filter((name) =>
+    /^(index|welcome|integrations)-[\w-]+\.js$/.test(name),
+  );
+  if (!assets.some((name) => name.startsWith("index-")))
+    throw Error("Missing browser build.");
+  async function check(path, status) {
+    const asset = path.startsWith("/assets/");
+    try {
+      const r = await fetch(origin + path, {
+        method: asset ? "HEAD" : "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(6000),
+      });
+      await r.body?.cancel();
+      if (r.status !== status) return false;
+      return !asset || r.headers.get("content-type")?.includes("javascript");
+    } catch {
+      return false;
+    }
+  }
+  for (let attempt = 0; attempt < 12; attempt++) {
+    if (attempt) await delay(4000);
+    const results = await Promise.all([
+      check("/api/health", 200),
+      check("/api/lab", 401),
+      ...assets.map((name) => check("/assets/" + name, 200)),
+    ]);
+    if (results.every(Boolean)) {
+      console.log(
+        "Verified health, private API protection and current dashboard assets.",
+      );
+      return;
+    }
+  }
+  throw Error(
+    "Worker uploaded but the app is not ready. Check health, authentication and static assets before sharing the URL.",
   );
 }

@@ -7,6 +7,9 @@
   },
   "scripts": {
     "postinstall": "pnpm --dir app install --frozen-lockfile",
+    "setup:docker": "node app/scripts/self-host.mjs docker",
+    "setup:local": "node app/scripts/self-host.mjs local",
+    "db:local": "pnpm --dir app exec wrangler d1 migrations apply DB --local --config wrangler.jsonc",
     "setup:cloudflare": "pnpm --dir app run setup:cloudflare",
     "deploy": "pnpm --dir app run deploy",
     "access": "pnpm --dir app run access",

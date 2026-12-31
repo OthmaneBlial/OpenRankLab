@@ -5,7 +5,6 @@ import { request as httpsRequest } from "node:https";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 import { timingSafeEqual } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const blocked = new BlockList();
@@ -173,8 +172,5 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const { CRAWL_GATEWAY_SECRET } = JSON.parse(
-    await readFile("/config/secrets.json", "utf8"),
-  );
-  createGateway(CRAWL_GATEWAY_SECRET).listen(8090, "0.0.0.0");
+  createGateway(process.env.CRAWL_GATEWAY_SECRET).listen(8090, "127.0.0.1");
 }
