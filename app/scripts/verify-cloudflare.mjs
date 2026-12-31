@@ -61,7 +61,9 @@ async function checkMcp(path, tool) {
     clientInfo: { name: "OpenRankLab verification", version: "1" },
   });
   await rpc("notifications/initialized");
-  assert.ok((await rpc("tools/list")).tools.some((t) => t.name === tool));
+  const { tools } = await rpc("tools/list");
+  assert.ok(tools.some((t) => t.name === tool));
+  assert.ok(!/dataforseo\.com/i.test(JSON.stringify(tools)));
   await rpc("tools/call", { name: tool, arguments: {} });
 }
 
@@ -257,5 +259,10 @@ try {
     .post("/logout", { ...noRedirect, headers: { Origin: origin } })
     .catch(() => {});
 } finally {
-  await browser.close();
+  try {
+    await request.dispose();
+    await context.close();
+  } finally {
+    await browser.close();
+  }
 }

@@ -7,14 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
-  <a href="#choose-your-integrations">Integrations</a> &nbsp;·&nbsp;
-  <a href="#google-search-console">Search Console</a> &nbsp;·&nbsp;
-  <a href="#google-analytics-4">GA4</a> &nbsp;·&nbsp;
+  <a href="#quick-start"><strong>Quick&nbsp;start</strong></a> &nbsp;·&nbsp;
   <a href="#treg"><strong>Treg</strong></a> &nbsp;·&nbsp;
-  <a href="#mobile-apps">App stores</a> &nbsp;·&nbsp;
-  <a href="docs/HOSTING.md">Self-hosting</a> &nbsp;·&nbsp;
-  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#google-cloud">Google&nbsp;Cloud</a> &nbsp;·&nbsp;
+  <a href="#google-search-console">Search&nbsp;Console</a> &nbsp;·&nbsp;
+  <a href="#google-analytics-4">GA4</a> &nbsp;·&nbsp;
+  <a href="#mobile-apps">App&nbsp;stores</a> &nbsp;·&nbsp;
+  <a href="docs/HOSTING.md">Hosting</a> &nbsp;·&nbsp;
+  <a href="#troubleshooting">Help</a>
 </p>
 
 **OpenRankLab** is a private dashboard for the websites and mobile apps you manage. Find which searches bring people to a site, inspect the pages they land on, and see how a mobile listing ranks in each market. Run it in your own account and connect only the services you use.
@@ -95,6 +95,54 @@ In this guide, **example.com is a placeholder**. You can explore a public page, 
 ![An HTML audit of example.com with four warnings and a suggested fix](docs/screenshots/audit.png)
 
 Open **Site Audit**, select a completed run and choose an issue to see the affected pages. Use **Copy prompt** for help with a fix or **Export** for a CSV. Review changes before applying them to a live website.
+
+</details>
+
+### Treg
+
+**[Open Treg billing ↗](https://treg.to/app#orgs/billing)** &nbsp;·&nbsp; [API keys ↗](https://treg.to/app#orgs/keys) &nbsp;·&nbsp; [Docs ↗](https://treg.to/docs)
+
+Use **one Treg team token** for keyword volumes, search results, backlinks, domain reports and supported rank checks. Skip this step if you only need Google reports, public app listings or standard HTML audits.
+
+1. **Choose a team.** [Sign in to Treg](https://treg.to/app). Select the team you want to use, or create one.
+2. **Check the balance.** Open [Billing](https://treg.to/app#orgs/billing). Check the team name, available USD credit and usage history. You can test a token with an empty balance. Add funds only if you intend to run paid searches.
+3. **Create a token.** In [API Keys](https://treg.to/app#orgs/keys), create a dedicated key named `OpenRankLab`. Save it in your password manager. If the controls are unavailable, ask the team administrator.
+4. **Connect.** In **OpenRankLab → Integrations → Treg**, paste the key into **Team token**, click **Save credentials**, then **Test connection**. This only reads `GET /billing`. Confirm that the displayed USD balance matches your team.
+5. **Run a report when ready.** Open **Keyword Research** for a website project. Start with one keyword, choose a market and review the estimate before approving. **Top up** opens [Treg billing](https://treg.to/app#orgs/billing).
+
+![Treg integration with links to team billing and API keys](docs/screenshots/treg.png)
+
+**Prefer a guided setup?** Choose **Set up with AI** on the Treg screen. The generated prompt points your agent to the correct team pages and leaves key entry and spending under your control.
+
+<details>
+<summary><strong>Copy a Treg setup prompt</strong></summary>
+
+```text
+Help me connect Treg to my own OpenRankLab installation for example.com.
+Open https://treg.to/app#orgs/billing in the browser. Pause for me to sign in
+and select the team. Show me where to check the USD balance and recent usage.
+Open https://treg.to/app#orgs/keys for the same team. Let me create a dedicated
+token named OpenRankLab, store it privately and enter it myself in Integrations
+→ Treg → Team token. Do not view, copy, print or store the token. After I save
+it, use Test connection and compare the balance. Stop there. Do not purchase
+credit, enable auto top-up, schedule checks or run a paid query. Explain how
+to replace a revoked token and how to check billing if the balance is empty.
+```
+
+</details>
+
+> [!TIP]
+> **Keep spending predictable.** Browser prompts show estimates. Treg bills eligible requests against the selected team. If that team has its own connected provider key, the provider’s terms apply. Review [Treg’s pricing rules](https://treg.to/docs). Live research, agent calls and scheduled checks can consume prepaid credits. Start with one keyword. Keep automatic top-ups off unless you explicitly want them. Review your usage before retrying a request that timed out.
+
+<details>
+<summary><strong>Fix a Treg connection or replace a token</strong></summary>
+
+- **401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
+- **402** — Check [the balance](https://treg.to/app#orgs/billing) for the team that issued the token. Pause scheduled checks if you do not want further spend.
+- **Unavailable report** — Check the [Treg catalog](https://treg.to/catalog) for available operations. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
+- **Rotate a key** — Create the replacement, update OpenRankLab, test the balance, then revoke only the old OpenRankLab key. Never send a token in a support request or AI prompt.
+
+The server supplies `X-Treg-Token` to [Treg REST](https://treg.to/docs). The browser receives connection status and the balance. Existing saved tokens are never returned by the settings API.
 
 </details>
 
@@ -241,56 +289,6 @@ Google access tokens normally expire. OpenRankLab requests offline access and re
 - For ongoing access, check **Google Auth Platform → Audience**. If appropriate, move the dedicated client to **In production** and satisfy any verification requirements. Update the status in OpenRankLab, then reconnect to request a fresh grant. Changing a label in OpenRankLab cannot change Google's policy.
 - If Google is temporarily unavailable or rate-limits a request, wait and retry. Your saved connection remains in place.
 - If access was revoked, reconnect the Google account, reselect the property if needed and refresh the report. Never rotate your encryption key to fix an OAuth error.
-
-### Treg
-
-**[Open Treg billing ↗](https://treg.to/app#orgs/billing)** &nbsp; · &nbsp; **[Manage API keys ↗](https://treg.to/app#orgs/keys)** &nbsp; · &nbsp; [API reference](https://treg.to/docs)
-
-Use **one Treg team token** for keyword volumes, search results, backlinks, domain reports and supported rank checks. Skip this step if you only need Google reports, public app listings or standard HTML audits.
-
-| Step | What to do | How to check |
-| --- | --- | --- |
-| **1 · Choose a team** | [Sign in to Treg](https://treg.to/app) and select the team you want to use. Create a team if you do not have one. | The team name matches the one you want to bill. |
-| **2 · Check credit** | Open [Billing](https://treg.to/app#orgs/billing). Read the balance and usage history. Add funds only if you intend to run paid searches. | The available balance is in USD. You can test a token with an empty balance. |
-| **3 · Create a token** | In [API Keys](https://treg.to/app#orgs/keys), issue a dedicated key named `OpenRankLab`. Save it privately in your password manager. | If the controls are unavailable, ask a team administrator to issue the token. |
-| **4 · Connect** | Open **OpenRankLab → Integrations → Treg**. Paste the token in **Team token**, click **Save credentials**, then **Test connection**. | The test reads the balance with `GET /billing` and does not buy a report. The amount should match the selected team. |
-| **5 · Run a report** | Open a website project and choose **Keyword Research**. Pick a market and check the rate before starting a live search. | Results appear for that market. **Top up** opens [Billing](https://treg.to/app#orgs/billing) when you need more credit. |
-
-![Treg integration with links to team billing and API keys](docs/screenshots/treg.png)
-
-**Prefer a guided setup?** Choose **Set up with AI** on the Treg screen. The generated prompt points your agent to the correct team pages and leaves key entry and spending under your control.
-
-<details>
-<summary><strong>Copy a Treg setup prompt</strong></summary>
-
-```text
-Help me connect Treg to my own OpenRankLab installation for example.com.
-Open https://treg.to/app#orgs/billing in the browser. Pause for me to sign in
-and select the team. Show me where to check the USD balance and recent usage.
-Open https://treg.to/app#orgs/keys for the same team. Let me create a dedicated
-token named OpenRankLab, store it privately and enter it myself in Integrations
-→ Treg → Team token. Do not view, copy, print or store the token. After I save
-it, use Test connection and compare the balance. Stop there. Do not purchase
-credit, enable auto top-up, schedule checks or run a paid query. Explain how
-to replace a revoked token and how to check billing if the balance is empty.
-```
-
-</details>
-
-> [!TIP]
-> **Keep spending predictable.** Browser prompts show estimates. Treg bills eligible requests against the selected team. If that team has its own connected provider key, the provider’s terms apply. Review [Treg’s pricing rules](https://treg.to/docs). Live research, agent calls and scheduled checks can consume prepaid credits. Start with one keyword. Keep automatic top-ups off unless you explicitly want them. Review your usage before retrying a request that timed out.
-
-<details>
-<summary><strong>Fix a Treg connection or replace a token</strong></summary>
-
-- **401 or 403** — Check the selected team and key permissions. In **Integrations → Treg → Edit**, paste a valid team token without a `Bearer` prefix. Test again.
-- **402** — Check [the balance](https://treg.to/app#orgs/billing) for the team that issued the token. Pause scheduled checks if you do not want further spend.
-- **Unavailable report** — Check the [Treg catalog](https://treg.to/catalog) for available operations. An unsupported operation cannot be run with this token. Other reports and workspaces stay available.
-- **Rotate a key** — Create the replacement, update OpenRankLab, test the balance, then revoke only the old OpenRankLab key. Never send a token in a support request or AI prompt.
-
-The server supplies `X-Treg-Token` to [Treg REST](https://treg.to/docs). The browser receives connection status and the balance. Existing saved tokens are never returned by the settings API.
-
-</details>
 
 ### Mobile apps
 
