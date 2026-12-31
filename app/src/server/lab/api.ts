@@ -7,6 +7,8 @@ import {
   type Workspace,
 } from "@/shared/lab";
 import { savedSettings, updateSettings } from "./vault";
+import { AppError } from "@/server/lib/errors";
+import { getTregBalanceUsd } from "@/server/lib/provider-access";
 import { getOptionalEnvValue } from "@/server/lib/runtime-env";
 
 const fail = (message: string, status = 400) =>
@@ -133,16 +135,43 @@ async function testConnection(id: Provider) {
         "Client format and encrypted storage checked. Connect Search Console or Analytics to verify consent, the secret and the redirect URI with Google.",
     });
   }
+  if (id === "treg") {
+    try {
+      const balance = await getTregBalanceUsd();
+      if (balance == null) return fail("Save a Treg team token first.");
+      const note =
+        balance <= 0
+          ? " Add credit in Treg billing before running paid searches."
+          : "";
+      return Response.json({
+        message: `Connected. Team balance $${balance.toFixed(2)} USD.${note}`,
+      });
+    } catch (error) {
+      const status =
+        error instanceof AppError ? error.details?.providerStatus : undefined;
+      if (status === "401" || status === "403")
+        return fail(
+          "Treg rejected this token. Check the selected team and replace the token in API Keys.",
+          422,
+        );
+      if (status === "402")
+        return fail("Check the team balance in Treg billing.", 422);
+      if (status === "429")
+        return fail("Treg rate limit reached. Wait before retrying.", 429);
+      return fail(
+        "Treg could not confirm the balance. Retry in a few minutes.",
+        502,
+      );
+    }
+  }
   const sources = {
-    treg: "https://treg.to/billing",
     cloro: "https://api.cloro.dev/v1/credits",
     openrouter: "https://openrouter.ai/api/v1/key",
     context: "https://api.context.dev/v1/org/logs?page=1&limit=1",
     maps: "https://tile.googleapis.com/v1/createSession",
   };
   const headers = new Headers();
-  if (id === "treg") headers.set("X-Treg-Token", key);
-  else if (id === "maps") {
+  if (id === "maps") {
     headers.set("X-Goog-Api-Key", key);
     headers.set("Content-Type", "application/json");
   } else headers.set("Authorization", "Bearer " + key);
@@ -171,19 +200,7 @@ async function testConnection(id: Provider) {
         422,
       );
     }
-    if (id === "treg") {
-      const result = z
-        .object({ balance_usd: z.number() })
-        .safeParse(await response.json());
-      if (!result.success)
-        return fail("The provider returned an unreadable balance.", 422);
-      return Response.json({
-        message:
-          "Connected. Remaining balance $" +
-          result.data.balance_usd.toFixed(2) +
-          ".",
-      });
-    } else await response.body?.cancel();
+    await response.body?.cancel();
     return Response.json({ message: "The provider accepted this connection." });
   } catch {
     return fail("Provider unavailable. Retry in a few minutes.", 502);

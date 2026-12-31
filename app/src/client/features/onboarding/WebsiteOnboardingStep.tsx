@@ -133,7 +133,7 @@ function WebsiteForm({
         if (errorCode === "VALIDATION_ERROR")
           formApi.setErrorMap({
             onSubmit: {
-              fields: { domain: "Enter a valid domain, like acme.com." },
+              fields: { domain: "Enter a valid domain, like example.com." },
             },
           });
         else toast.error(getStandardErrorMessage(error));

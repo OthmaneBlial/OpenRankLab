@@ -14,6 +14,7 @@ import {
   getLastProjectId,
   setLastProjectId,
 } from "@/client/lib/active-project";
+import { rememberLastProject } from "@/serverFunctions/projects";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
 import {
@@ -84,8 +85,11 @@ function Integrations() {
               <select
                 value={project.id}
                 onChange={(e) => {
-                  setLastProjectId(e.target.value);
-                  location.assign(url(id, e.target.value));
+                  const projectId = e.target.value;
+                  setLastProjectId(projectId);
+                  void rememberLastProject({ data: { projectId } })
+                    .catch(() => undefined)
+                    .then(() => location.assign(url(id, projectId)));
                 }}
               >
                 {sites.data?.map((item) => (

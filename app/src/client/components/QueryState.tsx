@@ -5,6 +5,7 @@ import {
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
 import { ErrorState } from "@/client/components/ErrorState";
+import { tregRecovery } from "@/client/features/billing/PaidSearchActions";
 import { InsufficientCreditsError } from "@/client/features/billing/InsufficientCreditsError";
 
 /**
@@ -35,7 +36,8 @@ export function QueryError({
   variant?: "inline" | "card" | "page";
   title?: string;
 }) {
-  if (getErrorCode(error ?? cause) === "INSUFFICIENT_CREDITS") {
+  const code = getErrorCode(error ?? cause);
+  if (code === "INSUFFICIENT_CREDITS") {
     return <InsufficientCreditsError variant={variant} title={title} />;
   }
   return (
@@ -43,6 +45,7 @@ export function QueryError({
       variant={variant}
       title={title}
       message={getStandardErrorMessage(error, fallback)}
+      action={tregRecovery(code)}
       onRetry={onRetry}
       isRetrying={isRetrying}
     />

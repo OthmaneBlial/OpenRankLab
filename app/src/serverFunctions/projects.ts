@@ -148,8 +148,7 @@ export const getProjectAccess = createServerFn({ method: "POST" })
     );
   });
 
-// The browser remembers the last project for the landing redirect; the server
-// keeps a copy for what runs without a browser, the weekly report email.
+// The server remembers the last project for fresh browsers and weekly reports.
 export const rememberLastProject = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(projectScopedSchema)

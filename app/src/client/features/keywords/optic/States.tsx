@@ -199,6 +199,7 @@ export function ResearchError({
   const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const action = (
     <PaidSearchActions
+      code={code}
       outOfCredits={outOfCredits}
       onRetry={code === "UNKNOWN_LOCATION" ? undefined : controller.retrySearch}
       retrying={controller.researchRetrying}

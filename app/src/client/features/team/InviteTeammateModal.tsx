@@ -112,7 +112,7 @@ export function InviteTeammateModal({
                 <field.TextField
                   label="Email"
                   type="email"
-                  placeholder="teammate@company.com"
+                  placeholder="user@example.com"
                   required
                   autoFocus
                 />

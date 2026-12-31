@@ -23,9 +23,11 @@ export function SearchError({
   /** Results are still on screen: a strip, not a panel. */
   inline: boolean;
 }) {
-  const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
+  const code = getErrorCode(error);
+  const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const action = (
     <PaidSearchActions
+      code={code}
       outOfCredits={outOfCredits}
       onRetry={onRetry}
       retrying={retrying}

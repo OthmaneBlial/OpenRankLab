@@ -130,7 +130,7 @@ function CompetitorForm({
             onChange={(event) =>
               setDraft({ ...draft, domain: event.target.value })
             }
-            placeholder="competitor.com"
+            placeholder="example.com"
             maxLength={255}
           />
         </Field>

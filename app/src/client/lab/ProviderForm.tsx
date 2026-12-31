@@ -108,28 +108,51 @@ export function ProviderForm({
           {managed ? "Server managed" : configured ? "Saved" : "Not configured"}
         </span>
       </div>
-      <p>{config.setup}</p>
-      <div className="lab-actions">
-        <a
-          className="lab-external"
-          href={config.link}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {id === "treg" ? "Open Treg billing" : "Open " + config.name}{" "}
-          <ArrowSquareOutIcon size={15} />
-        </a>
-        {id === "treg" && (
-          <a
-            href="https://treg.to/app#orgs/keys"
-            target="_blank"
-            rel="noreferrer"
-            className="lab-external"
-          >
-            Manage API keys <ArrowSquareOutIcon size={15} />
-          </a>
-        )}
-      </div>
+      {id === "treg" ? (
+        <ol className="lab-instructions">
+          <li>
+            <a
+              className="lab-external"
+              href={config.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open Treg billing <ArrowSquareOutIcon size={15} />
+            </a>{" "}
+            and check the USD balance for your team.
+          </li>
+          <li>
+            <a
+              className="lab-external"
+              href="https://treg.to/app#orgs/keys"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Manage API keys <ArrowSquareOutIcon size={15} />
+            </a>{" "}
+            for the same team. Create a token named <strong>OpenRankLab</strong>
+            .
+          </li>
+          <li>
+            Save the token here. Choose <strong>Test connection</strong> to
+            compare the balance for free.
+          </li>
+        </ol>
+      ) : (
+        <>
+          <p>{config.setup}</p>
+          <div className="lab-actions">
+            <a
+              className="lab-external"
+              href={config.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open {config.name} <ArrowSquareOutIcon size={15} />
+            </a>
+          </div>
+        </>
+      )}
       {id !== "google" && <Assistant id={id} site={site} origin={lab.origin} />}
       {!managed && (!configured || editing) && (
         <form onSubmit={save} autoComplete="off" className="lab-stack">

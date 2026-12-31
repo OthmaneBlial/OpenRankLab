@@ -175,6 +175,21 @@
   font-weight: 600;
   cursor: pointer;
 }
+.lab-instructions {
+  display: grid;
+  gap: 10px;
+  padding-left: 1.3em;
+  list-style: decimal;
+  color: var(--lab-sub);
+}
+.lab-instructions li::marker {
+  color: var(--lab-link);
+  font-weight: 600;
+}
+.lab-instructions .lab-external {
+  display: inline-flex;
+  vertical-align: baseline;
+}
 .lab-guide a svg {
   display: inline;
   vertical-align: -2px;

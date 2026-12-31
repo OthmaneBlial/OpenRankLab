@@ -55,10 +55,12 @@ export function FailedMessage({
   /** A hairline above, when the message follows a panel head. */
   divider?: boolean;
 }) {
-  const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
+  const code = getErrorCode(error);
+  const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const message = getStandardErrorMessage(error, fallback);
   const action = (
     <PaidSearchActions
+      code={code}
       outOfCredits={outOfCredits}
       onRetry={onRetry}
       retrying={retrying}

@@ -104,7 +104,8 @@ export function LookupError({
   onRetry: () => void;
   retrying: boolean;
 }) {
-  const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
+  const code = getErrorCode(error);
+  const outOfCredits = code === "INSUFFICIENT_CREDITS";
   return (
     <section className="o-panel o-thick o-cast" role="alert">
       <div className="o-msg">
@@ -119,6 +120,7 @@ export function LookupError({
         <p>{message}</p>
         <div className="o-actions">
           <PaidSearchActions
+            code={code}
             outOfCredits={outOfCredits}
             onRetry={onRetry}
             retrying={retrying}

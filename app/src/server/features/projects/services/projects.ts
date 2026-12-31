@@ -104,7 +104,10 @@ export async function listProjects(access: ProjectAccess) {
         access.organizationId,
         access.userId,
       )
-    : await ProjectRepository.listProjects(access.organizationId);
+    : await ProjectRepository.listProjects(
+        access.organizationId,
+        access.userId,
+      );
   return rows.map(mapProject);
 }
 
@@ -135,7 +138,7 @@ function normalizeProjectDomain(domain: string | undefined) {
   } catch {
     throw new AppError(
       "VALIDATION_ERROR",
-      "Enter a valid domain, like acme.com.",
+      "Enter a valid domain, like example.com.",
     );
   }
 }

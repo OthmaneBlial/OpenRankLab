@@ -48,7 +48,7 @@ export function DashboardSetupAction({
     return (
       <StepInputForm
         label="Competitor website"
-        placeholder="competitor.com"
+        placeholder="example.com"
         submitLabel="Explore competitor"
         validate={validateDomain}
         onSubmit={(value) => {

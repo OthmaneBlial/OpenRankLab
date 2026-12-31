@@ -9,18 +9,42 @@ import {
   sql,
 } from "drizzle-orm";
 import { db } from "@/db";
-import { member, memberProjects, projects, retiredChats } from "@/db/schema";
+import {
+  member,
+  memberProjects,
+  projects,
+  retiredChats,
+  user,
+} from "@/db/schema";
 import { AppError } from "@/server/lib/errors";
 import type { AnalyticsProvider } from "@/shared/analytics";
 
-async function listProjects(organizationId: string) {
-  return db.query.projects.findMany({
-    where: and(
-      eq(projects.organizationId, organizationId),
-      isNull(projects.archivedAt),
-    ),
-    orderBy: [desc(projects.createdAt), desc(projects.id)],
-  });
+// A fresh browser opens the first accessible project. Never widen the access filter.
+function projectOrder(userId?: string) {
+  const order = [desc(projects.createdAt), desc(projects.id)];
+  if (userId) {
+    const last = db
+      .select({ id: user.lastProjectId })
+      .from(user)
+      .where(eq(user.id, userId));
+    order.unshift(
+      desc(sql`case when ${projects.id} = (${last}) then 1 else 0 end`),
+    );
+  }
+  return order;
+}
+
+async function listProjects(organizationId: string, userId?: string) {
+  return db
+    .select()
+    .from(projects)
+    .where(
+      and(
+        eq(projects.organizationId, organizationId),
+        isNull(projects.archivedAt),
+      ),
+    )
+    .orderBy(...projectOrder(userId));
 }
 
 // The live projects picked for one member of the organization.
@@ -48,7 +72,7 @@ async function listProjectsForMember(organizationId: string, userId: string) {
         isNull(projects.archivedAt),
       ),
     )
-    .orderBy(desc(projects.createdAt), desc(projects.id));
+    .orderBy(...projectOrder(userId));
 }
 
 async function getProjectForMember(

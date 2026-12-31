@@ -48,6 +48,7 @@ beforeEach(() => {
   state.database = new DatabaseSync(":memory:");
   state.database.exec(`
     PRAGMA foreign_keys = ON;
+    CREATE TABLE user (id text PRIMARY KEY, last_project_id text);
     CREATE TABLE projects (id text PRIMARY KEY, organization_id text NOT NULL, name text NOT NULL, brand_name text, domain text, location_code integer NOT NULL DEFAULT 2840, language_code text NOT NULL DEFAULT 'en', created_at text NOT NULL DEFAULT '2026-01-01', archived_at text, ai_research_keywords text, indexnow_key text, analytics_provider text);
     CREATE TABLE member (id text PRIMARY KEY, organization_id text NOT NULL, user_id text NOT NULL, role text NOT NULL);
     CREATE TABLE invitation (id text PRIMARY KEY, organization_id text NOT NULL, role text);
@@ -63,6 +64,25 @@ beforeEach(() => {
 const pat = { organizationId: "org-a", userId: "pat", role: "member" };
 
 describe("project access", () => {
+  it("restores only a live project within the caller's scope on a fresh browser", async () => {
+    const admin = { ...pat, userId: "admin", role: "admin" };
+    state.database
+      ?.exec(`INSERT INTO user VALUES ('admin', 'acme'), ('pat', 'other');
+      INSERT INTO member_projects VALUES ('m-pat', 'acme'), ('m-pat', 'beta');`);
+    expect((await listProjects(admin)).map((p) => p.id)).toEqual([
+      "acme",
+      "beta",
+    ]);
+    expect((await listProjects(pat)).map((p) => p.id)).toEqual([
+      "beta",
+      "acme",
+    ]);
+    state.database?.exec(
+      "UPDATE projects SET archived_at = '2026-03-01' WHERE id = 'acme'",
+    );
+    expect((await listProjects(admin)).map((p) => p.id)).toEqual(["beta"]);
+  });
+
   it("opens every project to an admin and only picked ones to a member", async () => {
     state.database?.exec(
       `INSERT INTO member_projects VALUES ('m-pat', 'acme'), ('m-sam', 'beta')`,

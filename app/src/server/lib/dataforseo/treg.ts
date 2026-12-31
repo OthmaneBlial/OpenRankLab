@@ -16,6 +16,7 @@ export async function fetchTregBalanceUsd(
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
+    await response.body?.cancel();
     throw new AppError(
       "UPSTREAM_UNAVAILABLE",
       `treg answered HTTP ${response.status} for the balance.`,

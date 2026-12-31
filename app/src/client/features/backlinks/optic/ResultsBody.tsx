@@ -85,9 +85,11 @@ export function ResultsBody({
       </>
     );
   }
-  const outOfCredits = getErrorCode(status.error) === "INSUFFICIENT_CREDITS";
+  const code = getErrorCode(status.error);
+  const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const actions = (
     <PaidSearchActions
+      code={code}
       outOfCredits={outOfCredits}
       onRetry={status.onRetry}
       retrying={status.retrying}
