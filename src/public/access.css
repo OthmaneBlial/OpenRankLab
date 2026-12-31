@@ -1,0 +1,32 @@
+@font-face{font-family:Instrument;src:url(/fonts/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#171a21);--base:light-dark(#eff2f8,#11141a);--ink:light-dark(#14213b,#edf1ff);--sub:light-dark(#596681,#aab5cd);--stroke:light-dark(#dce2ed,#394052);--blue:light-dark(#234ed5,#83a6ff)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Instrument,sans-serif;background:var(--base);color:var(--ink);min-height:100svh;display:grid;place-items:center;padding:clamp(16px,5vw,80px)}
+main{display:grid;grid-template-columns:1fr 1fr;width:min(1024px,100%);background:var(--paper);border:1px solid var(--stroke);border-radius:26px;box-shadow:0 12px 50px #1227560b;overflow:hidden}
+section{padding:clamp(32px,5vw,68px);display:flex;flex-direction:column;justify-content:center}
+.identity{background:linear-gradient(142deg,light-dark(#f7faff,#1e2534),light-dark(#e2ebff,#202c45));justify-content:space-between;gap:68px}
+strong{font-size:22px;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}
+h1,h2{letter-spacing:-.045em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,3.8vw,52px)}
+.identity svg{margin:30px 0 -18px;width:100%}
+h1 span,a,summary,.lock{color:var(--blue)}
+small{font-size:14px;color:var(--sub)}
+.lock{display:grid;place-items:center;background:var(--base);width:46px;height:46px;border-radius:14px;margin-bottom:26px}
+.lock svg{width:24px}
+h2{font-size:clamp(25px,2.4vw,32px)}
+p{color:var(--sub);margin:14px 0 30px}
+label,button{font-weight:600}
+label{font-size:14px}
+button,input{font:inherit;width:100%;border-radius:10px;padding:13px 15px;line-height:1.25}
+input{display:block;margin:7px 0 16px;border:1px solid var(--stroke);color:var(--ink);background:var(--paper)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button{color:white;background:#204ed6;border:0;cursor:pointer;font-weight:600}
+button:hover{background:#173bad}
+button span{margin-left:6px}
+details{margin-top:24px;font-size:14px}
+details p{margin-bottom:0}
+summary{cursor:pointer;font-weight:500;width:fit-content}
+code{font-size:13px}
+[role=alert]{color:light-dark(#ad1e35,#ffa7ad);margin:0 0 14px;font-size:14px}
+@media(max-width:750px){main{grid-template-columns:1fr;max-width:460px}section{padding:30px 24px}.identity{padding-block:22px;gap:6px}.identity>div,.lock{display:none}.identity small{margin-left:45px;font-size:12px}h2{font-size:26px}}
+.identity{container-type:inline-size}.identity h1{font-size:min(46px,11.8cqi);letter-spacing:-.038em}.identity h1 span{white-space:nowrap}h2{letter-spacing:-.035em;font-weight:650}

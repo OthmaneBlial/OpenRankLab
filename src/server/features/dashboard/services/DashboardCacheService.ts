@@ -1,3 +1,4 @@
+import { objectStore } from "@/db/objects";
 import { env } from "cloudflare:workers";
 import { z } from "zod";
 import {
@@ -111,7 +112,7 @@ function gscNamespace(projectId: string, name: string) {
 
 async function deleteGscCache(projectId: string) {
   return deleteR2Prefix(
-    env.R2,
+    objectStore(env),
     cacheObjectPrefix(`dashboard:gsc:${projectId}`),
   );
 }

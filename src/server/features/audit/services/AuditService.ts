@@ -1,3 +1,4 @@
+import { objectStore } from "@/db/objects";
 import { AuditTrigger, LIGHTHOUSE_LIVE_USD } from "@/shared/audit-schedule";
 import { AuditStatus } from "@/shared/audit-status";
 import { markOnboardingMilestone } from "@/server/email/onboarding-drip";
@@ -399,7 +400,10 @@ async function remove(auditId: string, projectId: string) {
   // Best-effort: the stored Lighthouse reports. A miss is swept when the
   // account is erased (account-deletion/storage.ts).
   try {
-    await deleteR2Prefix(env.R2, `site-audit/${projectId}/${auditId}/`);
+    await deleteR2Prefix(
+      objectStore(env),
+      `site-audit/${projectId}/${auditId}/`,
+    );
   } catch (error) {
     console.warn(`Failed to delete audit files ${auditId}:`, error);
   }

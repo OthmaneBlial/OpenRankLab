@@ -21,7 +21,10 @@
     "dev": "pnpm build:report-widgets && vite dev",
     "setup:cloudflare": "node scripts/cloudflare.mjs setup",
     "deploy": "node scripts/cloudflare.mjs deploy",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "access": "node scripts/installation.mjs",
+    "backup": "node scripts/cloudflare.mjs backup",
+    "db:migrate": "node scripts/cloudflare.mjs migrate"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

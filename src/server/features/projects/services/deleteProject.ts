@@ -1,3 +1,4 @@
+import { objectStore } from "@/db/objects";
 import { env } from "cloudflare:workers";
 import { deleteProjectAiObjects } from "@/server/features/ai-visibility/services/aiVisibilityStorage";
 import { DashboardCacheService } from "@/server/features/dashboard/services/DashboardCacheService";
@@ -25,8 +26,8 @@ export async function deleteArchivedProject(
   if (!retiredChatIds) throw new AppError("NOT_FOUND");
 
   const cleanups: Promise<unknown>[] = [
-    deleteR2Prefix(env.R2, `site-audit/${projectId}/`),
-    deleteProjectAiObjects(env.R2, projectId),
+    deleteR2Prefix(objectStore(env), `site-audit/${projectId}/`),
+    deleteProjectAiObjects(objectStore(env), projectId),
     DashboardCacheService.deleteGscCache(projectId),
   ];
   for (const sessionId of retiredChatIds) {

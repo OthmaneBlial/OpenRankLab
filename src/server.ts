@@ -2,6 +2,7 @@ import {
   createStartHandler,
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
+import { ownerAccess } from "@/server/lab/access";
 import { env as workerEnv } from "cloudflare:workers";
 import { everyApp } from "@every-app/sdk/server";
 import { serveEveryAppRequest } from "@/server/lib/gateway-attribution";
@@ -71,7 +72,10 @@ async function appFetch(request: Request): Promise<Response> {
     contentType.startsWith("text/html") &&
     !headers.has("content-security-policy")
   ) {
-    headers.set("Content-Security-Policy", ENFORCED_CSP);
+    headers.set(
+      "Content-Security-Policy",
+      `${ENFORCED_CSP}; script-src 'self' 'nonce-${cspNonce}'; form-action 'self'; connect-src 'self'; worker-src 'self' blob:`,
+    );
     if (isHostedAuthMode(workerEnv.AUTH_MODE)) {
       headers.set(
         "Content-Security-Policy-Report-Only",
@@ -100,7 +104,11 @@ function fetch(
   // closed here — the Workers↔Hyperdrive socket is reclaimed at invocation end.
   // The DataForSEO cap is per request too, matching the connection limit.
   return withPgClient(() =>
-    withDataforseoSlots(() => Promise.resolve(handleFetch(request, env, ctx))),
+    withDataforseoSlots(() =>
+      ownerAccess(request, env, async (verified) =>
+        handleFetch(verified, env, ctx),
+      ),
+    ),
   );
 }
 
@@ -233,6 +241,12 @@ export default {
     )
       return;
     if (controller.cron === MCP_OAUTH_PURGE_CRON) {
+      await env.DB.prepare(
+        "DELETE FROM lab_sessions WHERE expires<=unixepoch()",
+      ).run();
+      await env.DB.prepare(
+        "DELETE FROM lab_login_limits WHERE expires<=unixepoch()",
+      ).run();
       const authMode = getAuthMode(env.AUTH_MODE);
       // Only the modes with their own accounts run the OAuth provider (and
       // have OAUTH_KV bound).

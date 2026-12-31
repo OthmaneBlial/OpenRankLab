@@ -1,3 +1,4 @@
+import { objectStore } from "@/db/objects";
 import { env } from "cloudflare:workers";
 import { sortBy } from "remeda";
 import { lookupMode } from "@/server/lib/costApproval";
@@ -69,7 +70,7 @@ export async function getCachedStrict(
   const mode = search && lookupMode();
   // Some lookups still need the old snapshot to protect it on provider failure.
   if (mode === "refresh" && search === "lookup") return null;
-  const obj = await env.R2.get(`${CACHE_PREFIX}${key}`);
+  const obj = await objectStore(env).get(`${CACHE_PREFIX}${key}`);
   if (!obj) return null;
 
   const expiresAt = obj.customMetadata?.expiresAt;
@@ -92,7 +93,7 @@ export async function setCached<T>(
   ttlSeconds: number,
   metadata: Record<string, string> = {},
 ): Promise<void> {
-  await env.R2.put(`${CACHE_PREFIX}${key}`, JSON.stringify(data), {
+  await objectStore(env).put(`${CACHE_PREFIX}${key}`, JSON.stringify(data), {
     httpMetadata: { contentType: "application/json" },
     customMetadata: {
       ...metadata,

@@ -3,6 +3,8 @@
 
 declare namespace Cloudflare {
   interface Env {
+    OWNER_DIGEST?: string;
+    MCP_DIGEST?: string;
     R2: R2Bucket;
     // Browser Run binding for site-audit JavaScript rendering, audit worker
     // only. Inline import preserves the ambient Env augmentation.

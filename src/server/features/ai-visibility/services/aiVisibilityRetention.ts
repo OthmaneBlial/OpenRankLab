@@ -1,3 +1,4 @@
+import { objectStore } from "@/db/objects";
 import { env } from "cloudflare:workers";
 import { pruneAiHistory } from "../repositories/aiVisibilityRetentionRepository";
 import { aiObjectHasExpired } from "./aiVisibilityStorage";
@@ -9,7 +10,7 @@ export async function pruneAiVisibility() {
   const now = new Date();
   await pruneAiHistory(now);
   const cursor = await env.KV.get(CURSOR_KEY);
-  const page = await env.R2.list({
+  const page = await objectStore(env).list({
     prefix: "ai-visibility/",
     cursor: cursor ?? undefined,
     limit: 500,
@@ -18,7 +19,7 @@ export async function pruneAiVisibility() {
   const expired = page.objects
     .filter((object) => aiObjectHasExpired(object, now.getTime()))
     .map((object) => object.key);
-  if (expired.length) await env.R2.delete(expired);
+  if (expired.length) await objectStore(env).delete(expired);
   if (page.truncated) await env.KV.put(CURSOR_KEY, page.cursor);
   else await env.KV.delete(CURSOR_KEY);
 }

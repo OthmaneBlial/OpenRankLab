@@ -1,8 +1,9 @@
+import type { ObjectStore } from "@/db/objects";
 import { deleteR2Prefix } from "@/server/lib/r2";
 
 /** Generated exports are private project data. */
 export async function deleteProjectAiObjects(
-  bucket: R2Bucket,
+  bucket: ObjectStore,
   projectId: string,
 ) {
   return deleteR2Prefix(bucket, `ai-visibility/${projectId}/`);
