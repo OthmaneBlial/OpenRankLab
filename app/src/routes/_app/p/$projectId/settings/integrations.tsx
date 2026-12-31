@@ -43,6 +43,12 @@ function ProjectIntegrationsRoute() {
 
   return (
     <>
+      <a
+        className="lab-btn"
+        href={"/integrations?site=" + encodeURIComponent(projectId)}
+      >
+        Set up Google Cloud, Treg and more →
+      </a>
       {/* #search-console and #analytics are where old deep links to the
           settings index land (#google-analytics lands on #analytics). */}
       <section id="search-console" className="o-ws-anchor">

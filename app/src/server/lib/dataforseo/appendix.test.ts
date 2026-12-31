@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 import { resolveGotoUrls } from "@/server/lib/dataforseo/appendix";
@@ -44,7 +44,7 @@ it("maps each goto URL to its page, leaves out one it couldn't resolve, and repo
     costUsd: 0.001,
   });
   expect(fetchMock).toHaveBeenCalledWith(
-    expect.stringContaining("/v3/appendix/goto_url_converter"),
+    "https://treg.to/call/dataforseo/appendix/goto_url_converter",
     expect.objectContaining({
       body: JSON.stringify([{ goto_urls: urls }]),
     }),

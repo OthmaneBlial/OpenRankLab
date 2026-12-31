@@ -21,6 +21,8 @@ const ERROR_CODES = [
   "AI_SEARCH_BILLING_ISSUE",
   "AI_VISIBILITY_ERROR",
   "DATAFORSEO_AUTH_FAILED",
+  "TREG_NO_CREDIT",
+  "TREG_UNAVAILABLE",
   "RATE_LIMITED",
   "UPSTREAM_UNAVAILABLE",
   "SUBREQUEST_LIMIT",
@@ -34,6 +36,8 @@ export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 const NON_REPORTABLE_ERROR_CODES = new Set<ErrorCode>([
   "UNAUTHENTICATED",
+  "TREG_NO_CREDIT",
+  "TREG_UNAVAILABLE",
   // External throttling (Google Analytics quota, Autumn, DataForSEO): expected
   // and transient, and nothing in the app can act on it.
   "RATE_LIMITED",

@@ -23,7 +23,17 @@ export function TregCreditsButton({
     // Back from the top-up page: show the new balance at once.
     refetchOnWindowFocus: "always",
   });
-  if (data?.balanceUsd === null) return null;
+  if (!ready || (!isError && data?.balanceUsd === undefined)) return null;
+  if (isError || data?.balanceUsd === null)
+    return (
+      <a
+        className={cn(btnClass("quiet", "sm"), className)}
+        href="/integrations?setup=treg"
+      >
+        <WalletIcon aria-hidden />
+        {isError ? "Check Treg" : "Connect Treg"}
+      </a>
+    );
 
   // A failed refresh must not pass off an old balance as today's.
   const balance = isError ? undefined : data?.balanceUsd;
@@ -33,12 +43,12 @@ export function TregCreditsButton({
       href={TREG_TOP_UP_URL}
       target="_blank"
       rel="noreferrer"
-      title="treg credit left. Opens the top-up page."
+      title="Treg team balance. Open billing."
       className={cn(btnClass(isLow ? "danger" : "secondary", "sm"), className)}
     >
       <WalletIcon aria-hidden />
       <span>
-        <span className="max-[400px]:sr-only">Credits </span>
+        <span className="max-[400px]:sr-only">Treg </span>
         <strong className="tabular-nums">
           {balance !== undefined
             ? `$${balance.toFixed(2)}`

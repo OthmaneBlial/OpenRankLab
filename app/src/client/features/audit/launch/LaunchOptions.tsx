@@ -264,7 +264,7 @@ export function AuditOptionFields({
             help={
               canRunLighthouse
                 ? "Speed, accessibility and SEO scores for up to 10 pages on mobile and desktop."
-                : "Connect DataForSEO to run Lighthouse checks."
+                : "Connect Treg to run Lighthouse checks."
             }
             checked={field.state.value}
             onChange={field.handleChange}

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 // Skip the live model-catalog fetch (covered in llm-models.test.ts); the
@@ -75,7 +75,7 @@ describe("DataForSEO SDK-backed endpoints", () => {
           : url.url,
       ),
     ).toEqual([
-      "https://api.dataforseo.com/v3/business_data/google/questions_and_answers/live",
+      "https://treg.to/call/dataforseo/business_data/google/questions_and_answers/live",
     ]);
     expect(result.data).toEqual([
       { question_text: "Do you offer indoor storage?", answer_text: "Yes." },
@@ -170,7 +170,7 @@ describe("DataForSEO SDK-backed endpoints", () => {
           : url.url,
       ),
     ).toEqual([
-      "https://api.dataforseo.com/v3/ai_optimization/perplexity/llm_responses/live",
+      "https://treg.to/call/dataforseo/ai_optimization/perplexity/llm_responses/live",
     ]);
     expect(parseDataforseoRequestBody(fetchMock.mock.calls[0]?.[1])).toEqual([
       {

@@ -59,24 +59,14 @@ const baseInput = {
   scheduleInterval: "daily" as const,
 };
 
-/** The DataForSEO sandbox reply the location validator parses. */
-function stubSandbox(statusCode: number, statusMessage = "Ok.") {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          tasks: [{ status_code: statusCode, status_message: statusMessage }],
-        }),
-        { status: 200 },
-      ),
-    ),
-  );
-}
+vi.mock("@/server/lib/dataforseo/serp-locations", () => ({
+  fetchSerpLocationsForCountry: async () => [
+    { locationName: "Enid,Oklahoma,United States" },
+  ],
+}));
 
 describe("RankTrackingService.createConfig", () => {
   beforeEach(() => {
-    stubSandbox(20000);
     mocks.getKeywordsForConfig.mockResolvedValue([]);
   });
 
@@ -208,8 +198,7 @@ describe("RankTrackingService.createConfig", () => {
     },
   );
 
-  it("rejects a locationName the sandbox refuses, pointing at search_serp_locations", async () => {
-    stubSandbox(40501, "Invalid Field: 'location_name'.");
+  it("rejects a locationName missing from the market list, pointing at search_serp_locations", async () => {
     mocks.getConfigByProjectDomainMarket.mockResolvedValue(null);
     mocks.getConfigsForProject.mockResolvedValue([]);
 

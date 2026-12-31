@@ -161,8 +161,11 @@ export function TrackerEditor({
       {!adding && !review && schedule}
       {!state.providerConfigured && (
         <Note tone="warn">
-          An administrator needs to configure the DataForSEO API key before we
-          can collect data.
+          Connect{" "}
+          <a className="o-ws-link" href="/integrations?setup=treg">
+            Treg
+          </a>{" "}
+          before collecting data.
         </Note>
       )}
       {review ? (

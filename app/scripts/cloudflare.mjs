@@ -183,8 +183,8 @@ if (mode === "backup") {
   ]);
 }
 if (mode === "deploy") {
-  run("pnpm", ["types:check"]);
   run("pnpm", ["build"]);
+  run("pnpm", ["types:check"]);
 }
 if (mode === "deploy" || mode === "migrate") {
   run(wrangler, ["d1", "migrations", "apply", "DB", ...remote]);
@@ -230,5 +230,5 @@ if (mode === "deploy") {
       if (first) unlinkSync(file);
     }
   }
-  console.log("Deployed " + origin + ". Run pnpm run access to get the owner key.");
+  console.log("Deployed " + origin + ". Run npm run access to get the owner key.");
 }

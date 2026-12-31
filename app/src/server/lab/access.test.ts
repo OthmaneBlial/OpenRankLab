@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, it, expect, vi } from "vitest";
 import { labDatabase } from "../../../tests/fixtures/lab-database";
-import { ownerAccess } from "./access";
+import { ownerAccess, type AccessEnv } from "./access";
 vi.mock("cloudflare:workers", () => ({ env: { AUTH_MODE: "local_noauth" } }));
 
 const origin = "https://example.com";
@@ -9,14 +9,14 @@ const key = "a".repeat(64);
 const hash = (raw: string) => createHash("sha256").update(raw).digest("hex");
 function setup() {
   const { DB, sqlite } = labDatabase();
-  const env = {
+  const env: AccessEnv = {
     AUTH_MODE: "local_noauth",
     BETTER_AUTH_URL: origin,
     OWNER_DIGEST: hash(key),
     MCP_DIGEST: hash("b".repeat(64)),
     BETTER_AUTH_SECRET: "c".repeat(64),
     DB,
-  } as Env;
+  };
   const next = vi.fn(async () => new Response("dashboard"));
   function call(
     path: string,

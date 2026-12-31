@@ -257,11 +257,11 @@ describe("rank check location", () => {
     mocks.isHostedServerAuthMode.mockResolvedValue(false);
     mocks.getRunById.mockResolvedValue(activeRun);
     mocks.getSnapshotsForRun.mockResolvedValue([]);
-    mocks.isSerpLocationCodeRejected.mockResolvedValue(false);
+    mocks.isSerpLocationCodeRejected.mockReturnValue(false);
   });
 
   it("fails the run with the reason, and posts nothing, for a country DataForSEO rejects", async () => {
-    mocks.isSerpLocationCodeRejected.mockResolvedValueOnce(true);
+    mocks.isSerpLocationCodeRejected.mockReturnValueOnce(true);
 
     await runWorkflow({ locationCode: 2643 });
 

@@ -5,9 +5,9 @@ import {
 } from "@/server/lib/dataforseo/ai-tracking";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 describe("AI tracking requests", () => {
@@ -37,7 +37,7 @@ describe("AI tracking requests", () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(
-      "https://api.dataforseo.com/v3/serp/google/ai_mode/task_post",
+      "https://treg.to/call/dataforseo/serp/google/ai_mode/task_post",
     );
     const body = init?.body;
     if (typeof body !== "string") throw new Error("Expected a JSON body");
@@ -73,7 +73,7 @@ describe("AI tracking requests", () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(
-      "https://api.dataforseo.com/v3/serp/google/organic/live/advanced",
+      "https://treg.to/call/dataforseo/serp/google/organic/live/advanced",
     );
     const body = init?.body;
     if (typeof body !== "string") throw new Error("Expected a JSON body");

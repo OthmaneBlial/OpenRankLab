@@ -9,15 +9,15 @@ function itemFor(
 }
 
 describe("runSelfhostPreflight", () => {
-  it("passes the stock Docker setup (local_noauth + DataForSEO key)", () => {
+  it("passes the stock Docker setup (local_noauth + Treg token)", () => {
     const result = runSelfhostPreflight({
       AUTH_MODE: "local_noauth",
-      DATAFORSEO_API_KEY: btoa("user@example.com:secret"),
+      TREG_API_TOKEN: "test-team-token",
     });
 
     expect(result.failed).toBe(false);
     expect(itemFor(result, "AUTH_MODE")?.level).toBe("ok");
-    expect(itemFor(result, "DATAFORSEO_API_KEY")?.level).toBe("ok");
+    expect(itemFor(result, "TREG_API_TOKEN")?.level).toBe("ok");
   });
 
   it("fails an invalid AUTH_MODE with the valid list", () => {

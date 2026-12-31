@@ -15,8 +15,8 @@ import {
  * actually serves — a drifted entry sends the wrong-language data for a
  * country without failing. Refresh this snapshot with:
  *
- *   curl -s https://api.dataforseo.com/v3/dataforseo_labs/locations_and_languages \
- *     -H "Authorization: Basic $DATAFORSEO_API_KEY" \
+ *   curl -s https://treg.to/call/dataforseo/dataforseo_labs/locations_and_languages \
+ *     -H "X-Treg-Token: $TREG_API_TOKEN" \
  *   | jq -r '.tasks[0].result | sort_by(.location_code)[]
  *       | "  \(.location_code): \"\(.available_languages | max_by(.keywords) | .language_code)\", // \(.location_name)"'
  *

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 import { DataforseoChargedTaskError } from "@/server/lib/dataforseo/envelope";
@@ -129,7 +129,9 @@ describe("rank check task queue", () => {
           ? url.toString()
           : url.url,
       ),
-    ).toEqual(["https://api.dataforseo.com/v3/serp/google/organic/task_post"]);
+    ).toEqual([
+      "https://treg.to/call/dataforseo/serp/google/organic/task_post",
+    ]);
 
     // DataForSEO rejects tasks carrying stop_crawl_on_match or its related
     // parameters from November 23, 2026.

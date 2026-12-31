@@ -19,6 +19,7 @@
 @import "./optic/status.css";
 @import "./optic/plan-gate.css";
 @import "./optic/setup.css";
+@import "./lab.css";
 
 /* shadcn components here are built on Base UI. The shadcn variables below are
    the source of truth for theme colors. */
@@ -300,12 +301,12 @@ html[data-theme="openseo-dark"] {
   --trend-tooltip-shadow: oklch(0% 0 0 / 0.35);
 }
 
-/* OpenSEO wordmark: both shades sit in the DOM and switch purely on
+/* OpenRankLab wordmark: both shades sit in the DOM and switch purely on
    data-theme (set in <head> before paint), so toggling themes never flashes. */
 .o-wordmark {
   display: inline-block;
   flex-shrink: 0;
-  aspect-ratio: 888 / 166;
+  aspect-ratio: 184 / 32;
   line-height: 0;
 }
 .o-wordmark > img {

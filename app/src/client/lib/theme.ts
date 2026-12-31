@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { labQuery, saveWorkspace } from "@/client/lab/api";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
 import {
   THEME_COOKIE_PATTERN,
@@ -152,6 +153,7 @@ function subscribeToThemePreference(onStoreChange: () => void) {
 }
 
 export function useThemePreference() {
+  const cache = useQueryClient();
   const themePreference = React.useSyncExternalStore<ThemePreference>(
     subscribeToThemePreference,
     readThemePreference,
@@ -174,12 +176,25 @@ export function useThemePreference() {
   }, [gatewayUrl]);
 
   const setThemePreference = React.useCallback(
-    (nextThemePreference: ThemePreference) => {
+    (nextThemePreference: ThemePreference, persist = true) => {
+      if (persist) {
+        cache.setQueryData(
+          labQuery.queryKey,
+          (prev) =>
+            prev && {
+              ...prev,
+              workspace: { ...prev.workspace, theme: nextThemePreference },
+            },
+        );
+        void saveWorkspace({ theme: nextThemePreference }).catch(
+          () => void cache.invalidateQueries({ queryKey: labQuery.queryKey }),
+        );
+      }
       writeThemePreference(nextThemePreference, gatewayUrl);
       applyThemePreference(nextThemePreference);
       window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
     },
-    [gatewayUrl],
+    [gatewayUrl, cache],
   );
 
   return { themePreference, setThemePreference };

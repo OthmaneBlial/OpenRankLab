@@ -1,12 +1,7 @@
 import { z } from "zod";
 import { AppError } from "@/server/lib/errors";
 
-// treg (https://treg.to) resells DataForSEO per call from a prepaid balance,
-// so a self-hoster can run OpenSEO without a DataForSEO account. It serves
-// the DataForSEO endpoints in its catalog under its own base URL and relays
-// request and response bodies unchanged, so only the base URL and the auth
-// header change.
-
+// Existing request builders use the v3 schema. Only Treg receives network calls.
 const DATAFORSEO_BASE = "https://api.dataforseo.com/v3/";
 const TREG_DATAFORSEO_BASE = "https://treg.to/call/dataforseo/";
 const TREG_BILLING = "https://treg.to/billing";
@@ -32,12 +27,11 @@ export async function fetchTregBalanceUsd(
 
 /** The treg URL for a DataForSEO URL. */
 function tregUrlFor(dataforseoUrl: string): string {
-  // The free validation sandbox has no treg twin, and sending its probe to
-  // the live API would bill it.
+  // Sandbox requests must never turn into live, billable calls.
   if (!dataforseoUrl.startsWith(DATAFORSEO_BASE)) {
     throw new AppError(
       "DATAFORSEO_AUTH_FAILED",
-      `treg doesn't serve ${new URL(dataforseoUrl).host}. Set DATAFORSEO_API_KEY to use it.`,
+      "This operation is unavailable through Treg.",
       { provider: "treg" },
     );
   }
@@ -49,40 +43,27 @@ function tregUrlFor(dataforseoUrl: string): string {
 const TREG_REFUSAL_STATUSES = new Set([401, 402, 403, 404]);
 
 /** A refusal treg made itself (one of TREG_REFUSAL_STATUSES), as OpenSEO's error. */
-async function tregRefusalError(response: Response, path: string) {
-  // treg's refusals are JSON with a `detail`: a sentence, or an object with
-  // an `error` and what to do about it. Kept whole for the server log.
-  const body: unknown = await response.json().catch(() => null);
-  const details = {
-    provider: "treg",
-    providerStatus: String(response.status),
-    providerPath: path,
-    tregDetail: JSON.stringify(body).slice(0, 600),
-  };
-  // Not reportable and so not logged by the error handlers: warn so the
-  // self-hoster finds treg's own words in the server log.
-  console.warn("treg.refused", { event: "treg.refused", ...details });
-
+function tregRefusalError(response: Response) {
+  // A refusal body can echo a query, billing data or credentials.
+  const details = { provider: "treg", providerStatus: String(response.status) };
   if (response.status === 402) {
     // Out of prepaid balance: nothing was billed, and only a top-up helps.
     return new AppError(
-      "UPSTREAM_UNAVAILABLE",
-      "Your treg balance is empty. Top up at https://treg.to to keep using SEO data.",
+      "TREG_NO_CREDIT",
+      "Your Treg balance is empty. Check https://treg.to/app#orgs/billing.",
       details,
     );
   }
   if (response.status === 401 || response.status === 403) {
     return new AppError(
       "DATAFORSEO_AUTH_FAILED",
-      "treg refused TREG_API_TOKEN. Check the token and its team's balance at https://treg.to.",
+      "Treg refused the team token. Open Integrations → Treg and test your connection.",
       details,
     );
   }
-  // 404: treg relays only the paths its catalog lists. INTERNAL_ERROR because
-  // the app's copy for it sends a self-hoster to the server log.
   return new AppError(
-    "INTERNAL_ERROR",
-    `treg doesn't serve DataForSEO's ${path} yet. Set DATAFORSEO_API_KEY to use this feature.`,
+    "TREG_UNAVAILABLE",
+    "Treg does not offer this report. Check the Treg catalog for coverage.",
     details,
   );
 }
@@ -115,6 +96,7 @@ export function createTregDataforseoFetch(
     ) {
       return response;
     }
-    throw await tregRefusalError(response, new URL(rawUrl).pathname);
+    await response.body?.cancel();
+    throw tregRefusalError(response);
   };
 }

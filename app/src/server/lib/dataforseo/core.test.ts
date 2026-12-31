@@ -2,9 +2,9 @@ import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "encoded-credentials"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 import { dataforseoGet, dataforseoPost } from "@/server/lib/dataforseo/core";
@@ -64,10 +64,8 @@ describe("DataForSEO transport", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.dataforseo.com/v3/backlinks/summary/live");
-    expect(new Headers(init?.headers).get("Authorization")).toBe(
-      "Basic encoded-credentials",
-    );
+    expect(url).toBe("https://treg.to/call/dataforseo/backlinks/summary/live");
+    expect(new Headers(init?.headers).get("X-Treg-Token")).toBe("team-token");
     expect(new Headers(init?.headers).get("Accept-Encoding")).toBe("gzip");
   });
 

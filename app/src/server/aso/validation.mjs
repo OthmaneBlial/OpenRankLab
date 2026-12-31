@@ -32,6 +32,11 @@ export function checkId(platform, id) {
 export function safeError(error) {
   if (error instanceof z.ZodError || error?.message === "Wrong store")
     return [400, "Check the app ID, store, country and keywords."];
+  if (error?.message === "Chart unavailable")
+    return [
+      422,
+      "Apple does not currently list this chart in the selected market. Try Free or Paid.",
+    ];
   if (/not found|\(404\)/i.test(error?.message))
     return [404, "App not found. Check the listing ID and country."];
   if (/\((429|503)\)/.test(error?.message))

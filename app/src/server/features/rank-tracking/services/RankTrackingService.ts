@@ -67,7 +67,6 @@ async function saveConfig(
   if (locationName) {
     await assertSerpLocationNameAccepted({
       locationName,
-      languageCode,
       countryCode: getIsoCountryCode(locationCode),
     });
   }

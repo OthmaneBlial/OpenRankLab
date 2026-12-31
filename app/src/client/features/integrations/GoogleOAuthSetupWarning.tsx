@@ -7,7 +7,6 @@ const EVERY_APP_GOOGLE_SETUP_URL =
 
 export function GoogleOAuthSetupWarning({
   integrationName,
-  docsUrl,
 }: {
   integrationName: string;
   docsUrl: string;
@@ -50,15 +49,12 @@ export function GoogleOAuthSetupWarning({
       <div className="o-ws-note-text">
         <p>
           <b>Google OAuth client not configured.</b> Add your Google client ID
-          and secret to this OpenSEO deployment before connecting{" "}
-          {integrationName}.
+          and secret to OpenRankLab before connecting {integrationName}.
         </p>
         <p>
-          <SafeExternalLink
-            url={docsUrl}
-            label="Open setup guide"
-            className="o-ws-ext"
-          />
+          <a className="o-ws-ext" href="/integrations?setup=google">
+            Configure Google Cloud
+          </a>
         </p>
       </div>
     </div>

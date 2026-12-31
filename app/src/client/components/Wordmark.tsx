@@ -1,14 +1,14 @@
 import { cn } from "cn";
-import wordmarkBlackUrl from "@/client/assets/openseo-wordmark-black.png";
-import wordmarkWhiteUrl from "@/client/assets/openseo-wordmark-white.png";
+import wordmarkBlackUrl from "@/client/assets/openranklab-wordmark-black.svg";
+import wordmarkWhiteUrl from "@/client/assets/openranklab-wordmark-white.svg";
 
 export const WORDMARK_SRC = {
   black: wordmarkBlackUrl,
   white: wordmarkWhiteUrl,
 } as const;
 
-const WORDMARK_WIDTH = 888;
-const WORDMARK_HEIGHT = 166;
+const WORDMARK_WIDTH = 184;
+const WORDMARK_HEIGHT = 32;
 
 /**
  * `<link rel="preload">` entries for routes that display the wordmark. Put in a
@@ -31,13 +31,13 @@ export const wordmarkPreloadLinks = [
 ];
 
 /**
- * The OpenSEO wordmark in both shades, switched in CSS by `data-theme`.
+ * The OpenRankLab wordmark in both shades, switched in CSS by `data-theme`.
  * Rendering both keeps the other shade loaded so switching themes never flashes
  * the wrong one, and matches both preload links above.
  */
 export function Wordmark({
   className,
-  alt = "OpenSEO",
+  alt = "OpenRankLab",
 }: {
   className?: string;
   alt?: string;

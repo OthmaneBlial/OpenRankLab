@@ -2,6 +2,7 @@ import {
   createStartHandler,
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
+import { withSettings } from "@/server/lab/vault";
 import { ownerAccess } from "@/server/lab/access";
 import { env as workerEnv } from "cloudflare:workers";
 import { everyApp } from "@every-app/sdk/server";
@@ -106,7 +107,7 @@ function fetch(
   return withPgClient(() =>
     withDataforseoSlots(() =>
       ownerAccess(request, env, async (verified) =>
-        handleFetch(verified, env, ctx),
+        withSettings(() => handleFetch(verified, env, ctx)),
       ),
     ),
   );
@@ -170,6 +171,30 @@ async function handleAppRequest(
     }
   }
 
+  if (
+    pathname === "/aso" ||
+    pathname.startsWith("/aso/") ||
+    pathname.startsWith("/api/aso/")
+  ) {
+    const { asoApi } = await import("@/server/aso/api.mjs");
+    return asoApi(publicRequest, env, ctx);
+  }
+  if (pathname === "/api/lab" || pathname.startsWith("/api/lab/")) {
+    const { labApi } = await import("@/server/lab/api");
+    return labApi(publicRequest, env);
+  }
+  if (pathname === "/" && request.method === "GET") {
+    const state = await env.DB.prepare(
+      "SELECT onboarded,mode FROM lab_workspace WHERE id=1",
+    ).first<{ onboarded: number; mode: string }>();
+    if (!state?.onboarded)
+      return new Response(null, {
+        status: 303,
+        headers: { Location: "/welcome" },
+      });
+    if (state.mode === "aso")
+      return new Response(null, { status: 303, headers: { Location: "/aso" } });
+  }
   if (pathname === "/api/ai-visibility/download") {
     return import("@/server/features/ai-visibility/services/aiVisibilityExport").then(
       ({ handleAiVisibilityDownload }) =>
@@ -291,6 +316,11 @@ export default {
       return;
     }
 
+    _ctx.waitUntil(
+      import("@/server/aso/tracking.mjs").then(({ tracker }) =>
+        tracker(env.DB).dailyChecks(),
+      ),
+    );
     // Watchdog first: reconcile audits stuck in "running" whose workflow died
     // without reaching mark-failed (OOM/CPU kills, expired instances). Runs
     // before the rank loop so a slow tick can't delay or starve it. Its

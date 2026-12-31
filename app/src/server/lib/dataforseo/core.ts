@@ -14,7 +14,6 @@ import {
 } from "@/server/lib/dataforseo/envelope";
 
 const API_BASE = "https://api.dataforseo.com";
-const MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH = 1600;
 // Safety ceiling on any live call (Lighthouse is the slowest, ~tens of seconds).
 const DATAFORSEO_REQUEST_TIMEOUT_MS = 60_000;
 // Retry idempotent reads on transient 5xx. Total attempts = retries + 1; the
@@ -33,23 +32,6 @@ export type DataforseoErrorClassifier = (
   details: string,
   path: string,
 ) => AppError | null;
-
-function formatDataforseoErrorPayload(value: unknown): string {
-  const text =
-    typeof value === "string"
-      ? value
-      : (() => {
-          try {
-            return JSON.stringify(value);
-          } catch {
-            return String(value);
-          }
-        })();
-
-  return text.length > MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH
-    ? `${text.slice(0, MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH)}... [truncated]`
-    : text;
-}
 
 function formatDataforseoRequestPath(url: RequestInfo): string {
   const rawUrl = typeof url === "string" ? url : url.url;
@@ -120,7 +102,7 @@ function asDataforseoTimeoutError(error: unknown, url: RequestInfo): unknown {
   });
   const timeoutError = new AppError(
     "UPSTREAM_UNAVAILABLE",
-    `DataForSEO request timed out on ${path}`,
+    `Research request timed out on ${dataforseoOperation(path)}`,
     { provider: "dataforseo", providerPath: path },
   );
   timeoutError.name = "DataForSEOTimeoutError";
@@ -201,12 +183,11 @@ function createAuthenticatedFetch(
               : "INTERNAL_ERROR";
       const error = new AppError(
         code,
-        `DataForSEO HTTP ${response.status} on ${path}`,
+        `Research provider HTTP ${response.status} on ${dataforseoOperation(path)}`,
         {
           provider: "dataforseo",
           providerStatus: String(response.status),
-          providerPath: path,
-          responseBody: formatDataforseoErrorPayload(rawText),
+          providerPath: dataforseoOperation(path),
         },
       );
       error.name = "DataForSEOHttpError";
@@ -233,8 +214,6 @@ type DataforseoRequestOptions = {
    * always disables retries for task_post. Reads retry transient 5xx by default.
    */
   maxServerErrorRetries?: number;
-  /** The sandbox host validates requests like production at zero cost. */
-  baseUrl?: string;
   signal?: AbortSignal;
 };
 
@@ -251,7 +230,7 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
       options.classify,
       options.maxServerErrorRetries,
     );
-    const url = `${options.baseUrl ?? API_BASE}${path}`;
+    const url = `${API_BASE}${path}`;
     const response = await doFetch(url, {
       method,
       headers: {

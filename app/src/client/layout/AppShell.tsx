@@ -1,22 +1,15 @@
+import { ModeSwitcher, RestorePreferences } from "@/client/lab/Navigation";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  LegacyDockerBanner,
-  MissingSeoSetupModal,
-  SeoApiStatusBanners,
-} from "@/client/layout/AppShellParts";
 import { GscReEngagementModal } from "@/client/features/gsc/GscReEngagementModal";
 import { WrappedPopup } from "@/client/features/wrapped/WrappedPopup";
 import { OpticFinish } from "@/client/features/optic/OpticFinish";
 import { Sidebar } from "@/client/components/Sidebar";
 import { TregCreditsButton } from "@/client/layout/TregCreditsButton";
 import { SubmittedPagesLink } from "@/client/layout/SubmittedPagesLink";
-import { BILLING_ROUTE } from "@/shared/billing";
-import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { getLastProjectId } from "@/client/lib/active-project";
-import { dataforseoHelpLinkOptions } from "@/client/navigation/items";
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { btnClass } from "@/client/components/optic";
@@ -43,8 +36,6 @@ export function AuthenticatedAppLayout({
   holdContent?: boolean;
 }) {
   const location = useLocation();
-  const [showMissingSeoApiKeyModal, setShowMissingSeoApiKeyModal] =
-    React.useState(false);
   // On non-project pages (e.g. /settings) there's no projectId in the URL, so
   // derive one for the nav/switcher: prefer the last-visited project, else the
   // most recent. The whole app tree is client-only (see root ClientOnly), so we
@@ -74,43 +65,6 @@ export function AuthenticatedAppLayout({
   // (a first visit to a page without a project in the URL).
   const sidebarProjectPending =
     sidebarProjectId === null && projectsQuery.isPending;
-  // The setup guide is where the modal and banners send the user, so it shows
-  // neither: a banner there would link to the page the user is already on.
-  const shouldCheckSeoApiKeyStatus =
-    location.pathname !== BILLING_ROUTE &&
-    location.pathname !== dataforseoHelpLinkOptions.to;
-  const seoApiKeyStatusQuery = useQuery({
-    queryKey: ["seoApiKeyStatus"],
-    queryFn: () => getSeoApiKeyStatus(),
-    enabled: ready && shouldCheckSeoApiKeyStatus,
-  });
-  const isSeoApiKeyConfigured = shouldCheckSeoApiKeyStatus
-    ? (seoApiKeyStatusQuery.data?.configured ?? null)
-    : null;
-  const seoApiKeyStatusError =
-    shouldCheckSeoApiKeyStatus && seoApiKeyStatusQuery.isError;
-
-  React.useEffect(() => {
-    if (!shouldCheckSeoApiKeyStatus) {
-      setShowMissingSeoApiKeyModal(false);
-      return;
-    }
-
-    if (seoApiKeyStatusQuery.isError) {
-      setShowMissingSeoApiKeyModal(false);
-      return;
-    }
-
-    if (!seoApiKeyStatusQuery.isSuccess) return;
-    setShowMissingSeoApiKeyModal(!seoApiKeyStatusQuery.data.configured);
-  }, [
-    location.pathname,
-    seoApiKeyStatusQuery.data,
-    seoApiKeyStatusQuery.isError,
-    seoApiKeyStatusQuery.isSuccess,
-    shouldCheckSeoApiKeyStatus,
-  ]);
-
   // SEO Wrapped's one-time popup is about the project the app opened on, so
   // moving to another project never brings it up mid-session.
   const [openedProjectId, setOpenedProjectId] = React.useState(
@@ -120,11 +74,6 @@ export function AuthenticatedAppLayout({
     if (projectId) setOpenedProjectId((current) => current ?? projectId);
   }, [projectId]);
   const [wrappedOpen, setWrappedOpen] = React.useState(false);
-
-  const shouldShowSeoApiWarning =
-    !seoApiKeyStatusError &&
-    isSeoApiKeyConfigured === false &&
-    !showMissingSeoApiKeyModal;
 
   return (
     <SidebarProvider className="h-[100dvh] min-h-0 overflow-hidden">
@@ -136,13 +85,9 @@ export function AuthenticatedAppLayout({
       {/* The Optic glass finish covers the whole app: the ground and the
           tokens on <html>. */}
       <OpticFinish />
+      {ready && <RestorePreferences dashboard />}
       <SidebarInset className="o-canvas min-h-0 overflow-hidden">
         <MobileTopBar ready={ready} projectId={sidebarProjectId} />
-        <SeoApiStatusBanners
-          shouldShowSeoApiWarning={shouldShowSeoApiWarning}
-          seoApiKeyStatusError={seoApiKeyStatusError}
-        />
-        <LegacyDockerBanner />
         {banner}
         <div
           className={cn(
@@ -155,19 +100,10 @@ export function AuthenticatedAppLayout({
         </div>
       </SidebarInset>
 
-      {showMissingSeoApiKeyModal ? (
-        <MissingSeoSetupModal
-          onClose={() => setShowMissingSeoApiKeyModal(false)}
-        />
-      ) : null}
-
       {ready && openedProjectId && projectId === openedProjectId ? (
         <WrappedPopup
           projectId={openedProjectId}
-          suppressed={
-            showMissingSeoApiKeyModal ||
-            location.pathname === `/p/${openedProjectId}/wrapped`
-          }
+          suppressed={location.pathname === `/p/${openedProjectId}/wrapped`}
           onOpenChange={setWrappedOpen}
         />
       ) : null}
@@ -175,7 +111,7 @@ export function AuthenticatedAppLayout({
       {ready ? (
         <GscReEngagementModal
           projectId={sidebarProjectId}
-          suppressed={showMissingSeoApiKeyModal || wrappedOpen}
+          suppressed={wrappedOpen}
         />
       ) : null}
     </SidebarProvider>
@@ -202,9 +138,13 @@ function MobileTopBar({
       >
         <SidebarSimpleIcon aria-hidden />
       </button>
-      <Link to="/" className="ml-1 font-semibold text-foreground">
-        OpenSEO
+      <Link
+        to="/"
+        className="ml-1 font-semibold text-foreground max-[520px]:hidden"
+      >
+        OpenRankLab
       </Link>
+      <ModeSwitcher compact />
       <TregCreditsButton ready={ready} className="ml-auto" />
       <SubmittedPagesLink projectId={ready ? projectId : null} compact />
     </div>

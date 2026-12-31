@@ -28,7 +28,7 @@ export function SubmittedPagesLink({
 
   const params = new URLSearchParams({
     resource_id: site,
-    hl: "fr",
+    hl: "en",
     pages: "ALL_SUBMITTED_URLS",
   });
   return (
@@ -40,11 +40,11 @@ export function SubmittedPagesLink({
         btnClass("quiet", "sm"),
         compact ? "o-icon-btn" : "mt-1 w-full",
       )}
-      title={`Search Console · Pages envoyées à Google · ${site}`}
+      title={`Search Console · Pages submitted to Google · ${site}`}
     >
       <GoogleGlyph className="size-4" />
       <span className={compact ? "sr-only" : undefined}>
-        Pages envoyées à Google
+        Pages submitted to Google
       </span>
       {!compact && <ArrowSquareOutIcon className="ml-auto" aria-hidden />}
     </a>

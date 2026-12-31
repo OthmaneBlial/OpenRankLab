@@ -27,10 +27,10 @@ function lastAuthorization() {
 }
 
 describe("provider access with the deployment's own keys", () => {
-  it("puts the deployment's keys on DataForSEO and Context.dev calls", async () => {
+  it("sends market requests only to Treg and Context.dev calls only with their own key", async () => {
     Object.assign(workerEnv, {
       AUTH_MODE: "cloudflare_access",
-      DATAFORSEO_API_KEY: "encoded-credentials",
+      TREG_API_TOKEN: "team-token",
       CONTEXT_API_KEY: "context-key",
     });
     fetchMock.mockResolvedValue(new Response("{}"));
@@ -39,7 +39,11 @@ describe("provider access with the deployment's own keys", () => {
     await (
       await getDataforseoFetch()
     )("https://api.dataforseo.com/v3/x");
-    expect(lastAuthorization()).toBe("Basic encoded-credentials");
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toBe("https://treg.to/call/dataforseo/x");
+    expect(new Headers(init?.headers).get("X-Treg-Token")).toBe("team-token");
+    expect(init?.redirect).toBe("error");
+    expect(lastAuthorization()).toBeNull();
 
     const contextFetch = await getContextFetch();
     await contextFetch?.("https://api.context.dev/v1/web/scrape/html");
@@ -47,6 +51,13 @@ describe("provider access with the deployment's own keys", () => {
 
     expect(await hasProviderAccess("dataforseo")).toBe(true);
     expect(await hasProviderAccess("context")).toBe(true);
+  });
+
+  it("does not start a search without a Treg token", async () => {
+    expect(await hasProviderAccess("dataforseo")).toBe(false);
+    await expect(getDataforseoFetch()).rejects.toMatchObject({
+      code: "DATAFORSEO_AUTH_FAILED",
+    });
   });
 
   it("has no Context.dev fetch without its key", async () => {
@@ -62,7 +73,7 @@ describe("provider access behind an Every App gateway", () => {
       AUTH_MODE: "everyapp",
       EVERYAPP_APP_ID: "openseo",
       // Set by mistake: the gateway mode must not read it.
-      DATAFORSEO_API_KEY: "encoded-credentials",
+      TREG_API_TOKEN: "team-token",
     });
 
     await expect(getDataforseoFetch()).rejects.toMatchObject({
@@ -72,9 +83,8 @@ describe("provider access behind an Every App gateway", () => {
 });
 
 describe("treg behind the gateway", () => {
-  it("uses the gateway's treg token when it holds no DataForSEO key", async () => {
+  it("only uses the gateway’s Treg token", async () => {
     const sent: string[] = [];
-    // A gateway holding TREG_API_TOKEN and no DATAFORSEO_API_KEY.
     const binding = {
       fetch: vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const request = new Request(input, init);
@@ -109,7 +119,6 @@ describe("treg behind the gateway", () => {
 
     expect(await response.json()).toEqual({ status_code: 20000 });
     expect(sent).toEqual([
-      "POST /api/integrations/dataforseo/api.dataforseo.com/v3/backlinks/summary/live []",
       "POST /api/integrations/treg/treg.to/call/dataforseo/backlinks/summary/live []",
     ]);
     expect(await hasProviderAccess("dataforseo")).toBe(true);

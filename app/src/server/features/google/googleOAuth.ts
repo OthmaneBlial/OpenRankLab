@@ -88,7 +88,8 @@ export const GA4_INTEGRATION: GoogleOAuthIntegration = {
 const googleTokenResponseSchema = z.object({
   access_token: z.string().min(1),
   expires_in: z.number().optional(),
-  refresh_token: z.string().optional(),
+  refresh_token: z.string().min(1).optional(),
+  refresh_token_expires_in: z.number().positive().optional(),
   scope: z.string().optional(),
   id_token: z.string().optional(),
 });
@@ -152,7 +153,9 @@ async function upsertGrant(input: {
     accessTokenExpiresAt: new Date(
       Date.now() + (input.tokens.expires_in ?? 3600) * 1_000,
     ),
-    refreshTokenExpiresAt: null,
+    refreshTokenExpiresAt: input.tokens.refresh_token_expires_in
+      ? new Date(Date.now() + input.tokens.refresh_token_expires_in * 1000)
+      : null,
     scope: input.tokens.scope
       ? input.tokens.scope.trim().split(/\s+/).join(",")
       : input.integration.scopes.join(","),
@@ -173,7 +176,9 @@ async function upsertGrant(input: {
         ...accountValues,
         // Google may omit the refresh token on a later consent. Keep the
         // stored token, including when two callbacks finish together.
+        createdAt: sql`case when excluded.refresh_token is null then ${account.createdAt} else excluded.created_at end`,
         refreshToken: sql`coalesce(excluded.refresh_token, ${account.refreshToken})`,
+        refreshTokenExpiresAt: sql`case when excluded.refresh_token is null then ${account.refreshTokenExpiresAt} else excluded.refresh_token_expires_at end`,
         updatedAt: new Date(),
       },
     });
@@ -324,10 +329,9 @@ async function handleGoogleOAuthCallback(input: {
       googleAccountId,
       tokens,
     });
-  } catch (error) {
+  } catch {
     console.error("google.oauth.grant_save_failed", {
       provider: input.integration.provider,
-      error,
     });
     return fail("connection_save_failed");
   }
@@ -405,7 +409,12 @@ export async function getGoogleAccessToken(input: {
         : {}),
       updatedAt: new Date(),
     })
-    .where(eq(account.id, grant.id));
+    .where(
+      and(
+        eq(account.id, grant.id),
+        eq(account.refreshToken, grant.refreshToken),
+      ),
+    );
   return tokens.access_token;
 }
 

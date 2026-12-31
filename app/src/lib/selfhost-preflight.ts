@@ -1,6 +1,5 @@
 import { AUTH_MODES } from "@/lib/auth-mode";
 import {
-  looksLikeDataForSeoKey,
   MIN_BETTER_AUTH_SECRET_LENGTH,
   validateTeamDomain,
 } from "@/shared/selfhost-checks";
@@ -14,7 +13,7 @@ type PreflightLevel = "ok" | "info" | "warn" | "fail";
 
 type PreflightItem = {
   // Stable identifier shared with /api/health's check map.
-  key: "auth" | "dataforseo" | "gsc" | "ai" | "rendering" | "runtime";
+  key: "auth" | "treg" | "gsc" | "ai" | "rendering" | "runtime";
   name: string;
   level: PreflightLevel;
   message: string;
@@ -166,56 +165,15 @@ function checkAuthMode(env: EnvRecord, items: PreflightItem[]): void {
   });
 }
 
-function checkDataForSeo(env: EnvRecord, items: PreflightItem[]): void {
-  if (get(env, "AUTH_MODE") === "everyapp") {
-    items.push({
-      key: "dataforseo",
-      name: "DATAFORSEO_API_KEY",
-      level: "info",
-      message:
-        "Held by the Every App gateway. An admin sets it with `pnpm everyapp secret set DATAFORSEO_API_KEY`.",
-    });
-    return;
-  }
-  const key = get(env, "DATAFORSEO_API_KEY");
-
-  if (!key && get(env, "TREG_API_TOKEN")) {
-    items.push({
-      key: "dataforseo",
-      name: "TREG_API_TOKEN",
-      level: "ok",
-      message: "Set — DataForSEO calls go through treg.",
-    });
-    return;
-  }
-
-  if (!key) {
-    items.push({
-      key: "dataforseo",
-      name: "DATAFORSEO_API_KEY",
-      level: "warn",
-      message:
-        "Not set — all SEO data features will be unavailable until it is (or until TREG_API_TOKEN is). It is the base64 of your DataForSEO login:password (NOT the dashboard API key). See docs/DATAFORSEO_API_KEY.md.",
-    });
-    return;
-  }
-
-  if (!looksLikeDataForSeoKey(key)) {
-    items.push({
-      key: "dataforseo",
-      name: "DATAFORSEO_API_KEY",
-      level: "warn",
-      message:
-        "Set, but does not decode as base64 of login:password. If DataForSEO rejects it, encode your account email and API password: printf 'email:password' | base64.",
-    });
-    return;
-  }
-
+function checkTreg(env: EnvRecord, items: PreflightItem[]): void {
+  const available = Boolean(get(env, "TREG_API_TOKEN"));
   items.push({
-    key: "dataforseo",
-    name: "DATAFORSEO_API_KEY",
-    level: "ok",
-    message: "Set",
+    key: "treg",
+    name: "TREG_API_TOKEN",
+    level: available ? "ok" : "info",
+    message: available
+      ? "Set"
+      : "Optional. Connect a Treg team token in Integrations for paid research.",
   });
 }
 
@@ -326,7 +284,7 @@ function checkOptionalFeatures(env: EnvRecord, items: PreflightItem[]): void {
 export function runSelfhostChecks(env: EnvRecord): PreflightItem[] {
   const items: PreflightItem[] = [];
   checkAuthMode(env, items);
-  checkDataForSeo(env, items);
+  checkTreg(env, items);
   checkOptionalFeatures(env, items);
   return items;
 }

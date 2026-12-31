@@ -6,12 +6,7 @@ export const GSC_OAUTH_PROVIDER_ID = "google-search-console";
 export const GSC_DATA_SCOPE =
   "https://www.googleapis.com/auth/webmasters.readonly";
 
-export const GSC_OAUTH_SCOPES = [
-  "openid",
-  "email",
-  "profile",
-  GSC_DATA_SCOPE,
-] as const;
+export const GSC_OAUTH_SCOPES = ["openid", "email", GSC_DATA_SCOPE] as const;
 
 export const GSC_SELF_HOSTED_SETUP_DOCS_URL =
   "https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md";

@@ -1,28 +1,65 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google refuses to serve app icons to pages that send a referrer. -->
-<meta name="referrer" content="no-referrer">
-<title>Open ASO</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a5fd8'/%3E%3Cpath d='M9 22l5-6 4 3 5-8' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app.css">
-</head>
-<body>
-<div class="shell">
-  <aside>
-    <a class="brand" href="#dashboard" aria-label="Open ASO, tableau de bord"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a5fd8"/><path d="M9 22l5-6 4 3 5-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Open ASO</a>
-    <button class="switcher" id="switcher" popovertarget="apps" aria-label="Changer d'appli"></button>
-    <a class="btn sm credits" id="credits" href="https://treg.to/app#billing" target="_blank" rel="noreferrer" title="Solde treg, partagé avec OpenSEO. Ouvre la page de recharge."><span>Crédits <b>…</b></span><span class="top">Recharger</span></a>
-    <p class="free">Ici, chaque action coûte 0 $</p>
-    <p class="free" id="cloud" hidden></p>
-    <nav aria-label="Navigation" id="nav"></nav>
-  </aside>
-  <main id="main"></main>
-</div>
-<div id="apps" popover></div>
-<script src="/app.js" type="module"></script>
-</body>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="same-origin" />
+    <title>Mobile App ASO · OpenRankLab</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/instrument-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/aso/app.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <a class="brand" href="#dashboard" aria-label="OpenRankLab dashboard"
+          ><img width="24" height="24" src="/mark.svg" alt="" />OpenRankLab</a
+        >
+        <div class="seg modes" role="group" aria-label="Workspace">
+          <button id="seo" aria-pressed="false" aria-label="Website SEO">
+            Website SEO</button
+          ><button id="aso" aria-pressed="true" aria-label="Mobile App ASO">
+            App ASO
+          </button>
+        </div>
+        <button
+          class="switcher"
+          id="switcher"
+          popovertarget="apps"
+          aria-label="Switch app"
+        >
+          Select an app
+        </button>
+        <a
+          class="btn sm credits"
+          hidden
+          id="credits"
+          href="https://treg.to/app#orgs/billing"
+          target="_blank"
+          rel="noreferrer"
+          title="Shared SEO balance. ASO uses free public store data."
+          ><span>Treg <b>…</b></span
+          ><span class="top">Top up ↗</span></a
+        >
+        <p class="free">Public store data · No credits</p>
+        <nav aria-label="Mobile research" id="nav"></nav>
+        <div class="utilities">
+          <a href="/integrations">Integrations</a>
+          <button type="button" id="theme">Theme</button>
+          <form method="post" action="/logout">
+            <button type="submit">Sign out</button>
+          </form>
+        </div>
+      </aside>
+      <main id="main"></main>
+    </div>
+    <div id="apps" popover></div>
+    <script src="/aso/app.js" type="module"></script>
+  </body>
 </html>

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 
 import {
@@ -54,7 +54,7 @@ describe("Google business_data fetchers", () => {
 
     const { url, body } = requestOf(fetchMock);
     expect(url).toBe(
-      "https://api.dataforseo.com/v3/business_data/google/my_business_info/live",
+      "https://treg.to/call/dataforseo/business_data/google/my_business_info/live",
     );
     // The coordinate wins: DataForSEO rejects a request carrying both.
     expect(body).toEqual([
@@ -126,7 +126,9 @@ describe("Google business_data fetchers", () => {
       });
 
       const { url, body } = requestOf(fetchMock);
-      expect(url).toBe(`https://api.dataforseo.com/${path.join("/")}`);
+      expect(url).toBe(
+        `https://treg.to/call/dataforseo/${path.slice(1).join("/")}`,
+      );
       expect(body).toEqual([
         {
           cid: "123",

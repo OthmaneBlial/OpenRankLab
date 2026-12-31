@@ -45,7 +45,7 @@ function search (opts) {
       })
       .then(resolve)
       .catch(() => common.request(`https://itunes.apple.com/search?media=software&entity=software&country=${opts.country}&limit=${opts.num || 50}&term=${encodeURIComponent(opts.term)}`, {})
-        .then(JSON.parse).then(data=>data.results.map(common.cleanApp)).then(resolve).catch(reject));
+        .then(JSON.parse).then(data=>opts.idsOnly?data.results.map(app=>app.trackId):data.results.map(common.cleanApp)).then(resolve).catch(reject));
   });
 }
 

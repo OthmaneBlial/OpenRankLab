@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="32" viewBox="0 0 184 32"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 40 40" fill="none">
+<rect width="40" height="40" rx="11" fill="#204ed6"/>
+<path d="M9 29V19h5v10zm8 0V13h5v16zm8 0V7h5v22z" fill="#fff"/>
+<path d="M8 32h24" stroke="#abd6ff" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+<text x="40" y="24" textLength="142" lengthAdjust="spacingAndGlyphs" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="-.8" fill="#141d33">OpenRankLab</text></svg>

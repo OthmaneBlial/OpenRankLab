@@ -9,7 +9,10 @@ vi.mock("@/server/lib/runtime-env", () => ({
 }));
 
 import { dataforseoGet, dataforseoPost } from "@/server/lib/dataforseo/core";
-import { getTregBalanceUsd } from "@/server/lib/provider-access";
+import {
+  getDataforseoFetch,
+  getTregBalanceUsd,
+} from "@/server/lib/provider-access";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -69,13 +72,42 @@ describe("DataForSEO through treg", () => {
 
     await expect(
       dataforseoPost("/v3/backlinks/summary/live", []),
-    ).rejects.toThrow("Your treg balance is empty");
+    ).rejects.toThrow("Your Treg balance is empty");
     await expect(
       dataforseoPost("/v3/backlinks/summary/live", []),
-    ).rejects.toThrow("DataForSEO HTTP 402");
+    ).rejects.toThrow("Research provider HTTP 402");
   });
 
-  it("names TREG_API_TOKEN when treg refuses the token", async () => {
+  it("keeps unavailable reports separate from team authentication errors", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        Response.json(
+          { detail: "private input" },
+          { status: 404, headers: { "X-Treg-Error": "1" } },
+        ),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(dataforseoGet("/v3/unsupported")).rejects.toMatchObject({
+      code: "TREG_UNAVAILABLE",
+      details: { provider: "treg", providerStatus: "404" },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects sandbox probes without sending a paid request", async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    const request = await getDataforseoFetch();
+    await expect(
+      request(
+        "https://sandbox.dataforseo.com/v3/serp/google/organic/live/advanced",
+      ),
+    ).rejects.toThrow("unavailable through Treg");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("explains how to replace a rejected token", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn<typeof fetch>().mockImplementation(async () => {
@@ -95,6 +127,6 @@ describe("DataForSEO through treg", () => {
 
     await expect(
       dataforseoPost("/v3/backlinks/summary/live", []),
-    ).rejects.toThrow("treg refused TREG_API_TOKEN");
+    ).rejects.toThrow("Treg refused the team token");
   });
 });

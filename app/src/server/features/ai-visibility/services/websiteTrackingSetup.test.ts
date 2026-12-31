@@ -53,7 +53,7 @@ describe("startWebsiteTrackingRun", () => {
   it("starts the baseline, and a run that cannot start leaves setup saved", async () => {
     const config = configuration();
     getConfiguration.mockResolvedValue(config);
-    startRun.mockRejectedValue(new Error("DATAFORSEO_API_KEY is missing"));
+    startRun.mockRejectedValue(new Error("TREG_API_TOKEN is missing"));
 
     await expect(
       startWebsiteTrackingRun("project", customer),

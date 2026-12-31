@@ -129,16 +129,13 @@ declare namespace Cloudflare {
     TURNSTILE_SECRET_KEY?: string;
     TURNSTILE_SITE_KEY?: string;
 
-    // DataForSEO API Basic auth value (base64 of login:password)
-    DATAFORSEO_API_KEY: string;
-    // Alternative to DATAFORSEO_API_KEY: buy DataForSEO calls through treg.to.
     TREG_API_TOKEN?: string;
     // Optional cloro.dev API key for Google organic SERP data. Hosted prod
     // gates traffic via Flagship (`cloro-serp-traffic-percent`); self-hosted
     // opts in with SERP_PROVIDER=cloro.
     CLORO_API_KEY?: string;
-    // Optional SERP provider override outside hosted production ("dataforseo" | "cloro").
-    SERP_PROVIDER?: "dataforseo" | "cloro";
+    // Optional SERP provider override outside hosted production ("treg" | "cloro").
+    SERP_PROVIDER?: "treg" | "cloro";
     LOCAL_RANK_WORKFLOW: Workflow<
       Parameters<
         // oxlint-disable-next-line typescript-eslint/consistent-type-imports -- preserve ambient Env augmentation

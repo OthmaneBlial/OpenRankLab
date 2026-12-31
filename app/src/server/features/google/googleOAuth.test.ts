@@ -143,29 +143,27 @@ async function grants() {
   return result.rows.map((row) => ({ ...row }));
 }
 
+function mockAuth(encryptOAuthTokens: boolean) {
+  const options = { account: { encryptOAuthTokens } };
+  const secretConfig = "unit-test-encryption".repeat(3);
+  const $context = Promise.resolve({ options, secretConfig });
+  mocks.getAuth.mockReturnValue({ $context });
+}
 describe("Google OAuth grants", () => {
   beforeEach(async () => {
-    await client.executeMultiple(
-      "DELETE FROM account; DELETE FROM verification;",
-    );
+    const clear = "DELETE FROM account; DELETE FROM verification;";
+    await client.executeMultiple(clear);
     mocks.getGoogleOAuthClientConfig.mockResolvedValue({
       clientId: "google-client-id",
       clientSecret: "google-client-secret",
     });
     mocks.hasGoogleOAuthConfig.mockResolvedValue(true);
     mocks.getGoogleAccountId.mockResolvedValue("google-account-1");
-    mocks.getAuth.mockReturnValue({
-      $context: Promise.resolve({
-        options: { account: { encryptOAuthTokens: false } },
-        secretConfig: "secret",
-      }),
-    });
+    mockAuth(false);
     vi.stubGlobal("fetch", mocks.fetch);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  afterEach(() => void vi.useRealTimers());
 
   it.each([
     ["https://evil.example/p", "/"],
@@ -183,6 +181,38 @@ describe("Google OAuth grants", () => {
         ? "/?google_link_error=ga4&error=access_denied"
         : "/p/1?x=1&google_link_error=ga4&error=access_denied#h",
     );
+  });
+
+  it("keeps encrypted refresh credentials through renewal and exposes the provider deadline", async () => {
+    mockAuth(true);
+    const state = await authorizationState(oauth.GSC_INTEGRATION);
+    mocks.fetch.mockResolvedValueOnce(
+      tokenResponse({
+        access_token: "initial",
+        refresh_token: "durable",
+        id_token: idToken,
+        expires_in: 1,
+        refresh_token_expires_in: 3600,
+      }),
+    );
+    await callback(oauth.GSC_INTEGRATION, state, { code: "example" });
+    const before = (await grants())[0];
+    expect(before.access_token).not.toBe("initial");
+    expect(before.refresh_token).not.toBe("durable");
+    mocks.fetch.mockResolvedValueOnce(
+      tokenResponse({ access_token: "renewed", expires_in: 3600 }),
+    );
+    const target = { userId, providerId: oauth.GSC_INTEGRATION.providerId };
+    expect(await oauth.getGoogleAccessToken(target)).toBe("renewed");
+    expect(await oauth.getGoogleAccessToken(target)).toBe("renewed");
+    const after = (await grants())[0];
+    expect(after.access_token).not.toBe("renewed");
+    expect(after.refresh_token).toBe(before.refresh_token);
+    const expiry = await client.execute("SELECT * FROM account");
+    expect(Number(expiry.rows[0].refresh_token_expires_at)).toBeGreaterThan(
+      Date.now(),
+    );
+    expect(mocks.fetch).toHaveBeenCalledTimes(2);
   });
 
   it("exchanges the code with PKCE and persists the grant", async () => {

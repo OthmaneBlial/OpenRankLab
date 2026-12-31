@@ -1,3 +1,4 @@
+import { providerFor, savedSettings } from "@/server/lab/vault";
 import {
   isEveryAppAuthMode,
   isHostedAuthMode,
@@ -16,8 +17,14 @@ export async function getOptionalEnvValue(
   if (processValue) {
     return processValue;
   }
-  const value = (await getWorkersEnv())?.[name];
-  return typeof value === "string" && value !== "" ? value : undefined;
+  const bindings = await getWorkersEnv();
+  const value = bindings?.[name];
+  if (typeof value === "string" && value !== "") return value;
+  const provider = providerFor(name);
+  if (!provider || (!bindings?.INSTALLATION && !bindings?.OWNER_DIGEST))
+    return undefined;
+  const { env } = await import("cloudflare:workers");
+  return (await savedSettings(env, provider)).values[name];
 }
 
 export async function getRequiredEnvValue(name: string): Promise<string> {

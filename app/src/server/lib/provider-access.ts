@@ -1,6 +1,5 @@
 import {
   ConfigurationError,
-  GATEWAY_ERROR_HEADER,
   integrationFetch,
   integrationStatus,
 } from "@every-app/sdk/server";
@@ -12,22 +11,9 @@ import {
 } from "@/server/lib/dataforseo/treg";
 import { gatewayCallFor } from "@/server/lib/gateway-attribution";
 import { DATAFORSEO_NOT_SET_UP_MESSAGE } from "@/shared/gateway-setup-messages";
-import {
-  getOptionalEnvValue,
-  getRequiredEnvValue,
-  getWorkersEnv,
-} from "@/server/lib/runtime-env";
+import { getOptionalEnvValue, getWorkersEnv } from "@/server/lib/runtime-env";
 
-// How OpenSEO reaches the APIs it calls with a key (DataForSEO, Context.dev).
-// Without a DataForSEO key, OpenSEO reaches DataForSEO through treg
-// (dataforseo/treg.ts) with TREG_API_TOKEN, on a gateway as anywhere else.
-// Every mode but one holds the keys itself. Behind an Every App gateway
-// (AUTH_MODE=everyapp) the gateway holds them: calls go over the gateway's
-// binding, which puts the key on them, so the deployment needs no key of its
-// own (docs/maintainers/every-app.md). Each call says whose it is: the
-// request's identity while serving one, else the organization the work is
-// for (gateway-attribution.ts).
-
+// Market-data calls use the upstream schema and go exclusively through Treg.
 async function isBehindEveryAppGateway(): Promise<boolean> {
   return isEveryAppAuthMode(await getOptionalEnvValue("AUTH_MODE"));
 }
@@ -40,14 +26,12 @@ function withHeader(name: string, value: string): typeof fetch {
   return (input, init) => {
     const headers = new Headers(init?.headers);
     headers.set(name, value);
-    return fetch(input, { ...init, headers });
+    return fetch(input, { ...init, headers, redirect: "error" });
   };
 }
 
-/** The gateway capabilities OpenSEO calls through its fetch: its API-key providers. */
-type GatewayProvider = "dataforseo" | "treg" | "context";
+type GatewayProvider = "treg" | "context";
 
-/** What OpenSEO asks about: DataForSEO is reached directly or through treg. */
 type OpenSeoProvider = "dataforseo" | "context";
 
 /**
@@ -66,37 +50,7 @@ async function gatewayFetch(provider: GatewayProvider) {
   }
 }
 
-/**
- * The gateway's way to DataForSEO: its DataForSEO key, else its treg token,
- * as a deployment's own keys are chosen. Null without either (local dev).
- */
-async function gatewayDataforseoFetch(): Promise<typeof fetch | null> {
-  const direct = await gatewayFetch("dataforseo");
-  const treg = await gatewayFetch("treg");
-  const viaTreg = treg && createTregDataforseoFetch(treg);
-  if (!direct || !viaTreg) return direct ?? viaTreg;
-  // Over the binding both always exist, and only the gateway knows which
-  // key it holds: a gateway without DataForSEO's refuses the call before
-  // reaching DataForSEO, and treg gets it. The bodies sent are strings, so
-  // the call can be sent twice.
-  return async (input, init) => {
-    const response = await direct(input, init);
-    if (
-      response.headers.get(GATEWAY_ERROR_HEADER) !==
-      "integration_not_configured"
-    ) {
-      return response;
-    }
-    return viaTreg(input, init);
-  };
-}
-
-/**
- * A fetch with the deployment's own treg token, or null when it has none or
- * has a DataForSEO key, which is used instead.
- */
 async function ownTregFetch(): Promise<typeof fetch | null> {
-  if (await getOptionalEnvValue("DATAFORSEO_API_KEY")) return null;
   const tregKey = await getOptionalEnvValue("TREG_API_TOKEN");
   return tregKey ? withHeader("X-Treg-Token", tregKey) : null;
 }
@@ -113,29 +67,13 @@ export async function getTregBalanceUsd(): Promise<number | null> {
   return tregFetch ? fetchTregBalanceUsd(tregFetch) : null;
 }
 
-/** A fetch that reaches DataForSEO authenticated, for this deployment. */
 export async function getDataforseoFetch(): Promise<typeof fetch> {
-  if (await isBehindEveryAppGateway()) {
-    const providerFetch = await gatewayDataforseoFetch();
-    if (!providerFetch) {
-      // Only local dev gets here (production always has the binding). The
-      // thrown message is what a rank check stores and a tool answers with,
-      // so it is the member's sentence; the developer's hint goes to the log.
-      console.warn(
-        "[openseo] no DataForSEO key: set DATAFORSEO_API_KEY or TREG_API_TOKEN in .dev.vars for local development",
-      );
-      throw new AppError(
-        "DATAFORSEO_AUTH_FAILED",
-        DATAFORSEO_NOT_SET_UP_MESSAGE,
-      );
-    }
-    return providerFetch;
-  }
-  // No DataForSEO account of its own: buy the calls through treg instead.
-  const tregFetch = await ownTregFetch();
-  if (tregFetch) return createTregDataforseoFetch(tregFetch);
-  const apiKey = await getRequiredEnvValue("DATAFORSEO_API_KEY");
-  return withHeader("Authorization", `Basic ${apiKey}`);
+  const tregFetch = (await isBehindEveryAppGateway())
+    ? await gatewayFetch("treg")
+    : await ownTregFetch();
+  if (!tregFetch)
+    throw new AppError("DATAFORSEO_AUTH_FAILED", DATAFORSEO_NOT_SET_UP_MESSAGE);
+  return createTregDataforseoFetch(tregFetch);
 }
 
 /** A fetch that reaches Context.dev authenticated, or null without a key. */
@@ -156,30 +94,23 @@ export async function hasCloroAccess(): Promise<boolean> {
   return Boolean(await getOptionalEnvValue("CLORO_API_KEY"));
 }
 
-const KEY_ENV: Record<OpenSeoProvider, string> = {
-  dataforseo: "DATAFORSEO_API_KEY",
-  context: "CONTEXT_API_KEY",
-};
-
-/**
- * Whether calls to the provider would go through, without making one. On a
- * gateway, DataForSEO is reachable with its own key or with treg's.
- */
 export async function hasProviderAccess(
   provider: OpenSeoProvider,
 ): Promise<boolean> {
   if (await isBehindEveryAppGateway()) {
-    const env = await gatewayEnv();
-    const ready = async (id: GatewayProvider) =>
-      (await integrationStatus({ env, provider: id, for: gatewayCallFor() }))
-        .ready;
-    if (await ready(provider)) return true;
-    return provider === "dataforseo" && ready("treg");
+    return (
+      await integrationStatus({
+        env: await gatewayEnv(),
+        provider: provider === "context" ? "context" : "treg",
+        for: gatewayCallFor(),
+      })
+    ).ready;
   }
-  if (await getOptionalEnvValue(KEY_ENV[provider])) return true;
-  return provider === "dataforseo"
-    ? Boolean(await getOptionalEnvValue("TREG_API_TOKEN"))
-    : false;
+  return Boolean(
+    await getOptionalEnvValue(
+      provider === "context" ? "CONTEXT_API_KEY" : "TREG_API_TOKEN",
+    ),
+  );
 }
 
 export function hasDataforseoAccess(): Promise<boolean> {

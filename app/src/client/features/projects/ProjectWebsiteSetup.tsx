@@ -90,7 +90,7 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
           </button>
           <span className="o-setup-note">
             {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
+              ? "Research and a first run of your prompts use the Treg and OpenRouter keys on your Every App gateway."
               : "Research and a first run of your prompts use usage credits."}
           </span>
         </div>

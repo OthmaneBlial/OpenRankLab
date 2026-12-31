@@ -2,6 +2,12 @@
 // Google Play web (google-play-scraper) and Apple iTunes Search / search hints (app-store-scraper).
 import gplay from "../../../vendor/play/index.js";
 import { storeText } from "../../../vendor/store.js";
+import {
+  appleProduct,
+  appleSearch,
+  appleDeveloper,
+  appleCharts,
+} from "./apple-pages.mjs";
 import { cached } from "./cache.mjs";
 import appstore from "../../../vendor/apple/index.js";
 
@@ -72,7 +78,8 @@ function normalize(store, a) {
     installs: null,
     genre: a.primaryGenre ?? null,
     free: a.free,
-    price: a.price ?? 0,
+    price: a.price ?? null,
+    priceLabel: a.priceLabel,
     updated: a.updated ?? null,
     description: a.description,
   };
@@ -88,18 +95,8 @@ const details = (store, a, histogram) => ({
   contentRating: a.contentRating ?? null,
 });
 
-// The iTunes API has no subtitle; read it from the public App Store page.
-async function iosSubtitle(id, country) {
-  return cached(`sub:${country}:${id}`, async () => {
-    const html = await storeText(
-      `https://apps.apple.com/${country}/app/id${id}`,
-    ).catch(() => "");
-    const m = html.match(
-      /class="(?:product-header__)?subtitle[^"]*"[^>]*>\s*([^<]+?)\s*</,
-    );
-    return m ? decode(m[1]) : "";
-  });
-}
+const iosPage = (id, country) =>
+  cached(`page:${country}:${id}`, () => appleProduct(id, country));
 
 export async function getApp(store, id, country = "us", lang) {
   checkStore(store);
@@ -110,16 +107,31 @@ export async function getApp(store, id, country = "us", lang) {
       if (!a.title) throw new Error("App not found (404)");
       return { ...normalize(store, a), ...details(store, a, a.histogram) };
     }
-    const [a, subtitle, stars] = await Promise.all([
+    const [record, page] = await Promise.allSettled([
       appstore.app({ id: Number(id), country, lang }),
-      iosSubtitle(id, country),
-      appstore.ratings({ id: Number(id), country }).catch(() => null), // apps without ratings have no breakdown
+      iosPage(id, country),
     ]);
-    if (!a.title || String(a.id) !== String(id))
-      throw new Error("App not found (404)");
+    if (record.status === "rejected" && page.status === "rejected")
+      throw page.reason;
+    const detailsPage = page.status === "fulfilled" ? page.value : null;
+    const a = record.status === "fulfilled" ? record.value : detailsPage;
+    if (!a?.title || String(a.id) !== String(id))
+      throw Error("App not found (404)");
+    const histogram =
+      detailsPage?.histogram ??
+      (await appstore.ratings({ id: Number(id), country }).catch(() => null))
+        ?.histogram;
+    const merged = {
+      ...detailsPage,
+      ...a,
+      subtitle: detailsPage?.subtitle,
+      screenshots: a.screenshots?.length
+        ? a.screenshots
+        : detailsPage?.screenshots,
+    };
     return {
-      ...normalize(store, { ...a, subtitle }),
-      ...details(store, a, stars?.histogram),
+      ...normalize(store, merged),
+      ...details(store, merged, histogram),
     };
   });
 }
@@ -142,12 +154,14 @@ export async function searchStore(
           await gplay.search({ term, num, country, lang, fullDetail: full })
         ).map((a) => normalize(store, a));
       return (
-        await appstore.search({
-          term,
-          num,
-          country,
-          lang: `${lang}-${country}`,
-        })
+        await appstore
+          .search({
+            term,
+            num,
+            country,
+            lang: `${lang}-${country}`,
+          })
+          .catch(() => appleSearch(term, country, num))
       ).map((a) => normalize(store, a));
     },
   );
@@ -178,11 +192,18 @@ export async function developerApps(store, dev, country = "us", lang) {
     return (await gplay.developer({ devId: dev, country, lang, num: 100 })).map(
       (a) => normalize(store, a),
     );
-  const r = JSON.parse(
-    await storeText(
-      `https://itunes.apple.com/lookup?id=${encodeURIComponent(dev)}&entity=software&country=${country}&limit=200`,
-    ),
-  );
+  if (!/^[1-9]\d{0,14}$/.test(dev)) throw Error("Wrong store");
+  let r;
+  try {
+    r = JSON.parse(
+      await storeText(
+        `https://itunes.apple.com/lookup?id=${encodeURIComponent(dev)}&entity=software&country=${country}&limit=200`,
+      ),
+    );
+    if (!Array.isArray(r.results)) throw Error("Missing results");
+  } catch {
+    return (await appleDeveloper(dev, country)).map((a) => normalize(store, a));
+  }
   return r.results
     .filter((a) => a.wrapperType === "software")
     .map((a) => ({
@@ -293,7 +314,13 @@ async function mapLimit(items, n, fn) {
   return out;
 }
 
-export async function keywordIdeas(store, seed, country = "us", lang, limit = 15) {
+export async function keywordIdeas(
+  store,
+  seed,
+  country = "us",
+  lang,
+  limit = 15,
+) {
   checkStore(store);
   seed = seed.trim().toLowerCase();
   const lists = await Promise.all([
@@ -322,6 +349,31 @@ export async function researchKeywords(
 // Google Play's web search returns only 30 results (no next page since 2024); iTunes Search allows 200.
 export const RANK_DEPTH = { android: 30, ios: 200 };
 export async function rankOf(store, appId, term, country = "us", lang) {
+  if (store === "ios") {
+    // Rankings only need ordered IDs. A second, throttled lookup for all the
+    // listings would throw away a successful deep search.
+    const ids = await cached(
+      `ranks:ios:${country}:${lang}:${term.toLowerCase()}`,
+      async () => {
+        try {
+          const matches = await appstore.search({
+            term,
+            country,
+            lang: `${langFor(country, lang)}-${country}`,
+            num: RANK_DEPTH.ios,
+            idsOnly: true,
+          });
+          return matches.map(String);
+        } catch {
+          return (await appleSearch(term, country, RANK_DEPTH.ios)).map(
+            (a) => a.id,
+          );
+        }
+      },
+    );
+    const position = ids.indexOf(String(appId));
+    return position < 0 ? null : position + 1;
+  }
   const list = await searchStore(store, term, country, lang, RANK_DEPTH[store]);
   const i = list.findIndex((a) => a.id === String(appId));
   return i < 0 ? null : i + 1;
@@ -351,9 +403,9 @@ export async function competitors(store, id, country = "us", lang) {
         ? await cached(`sim:a:${country}:${id}`, () =>
             gplay.similar({ appId: id, country, lang, fullDetail: true }),
           )
-        : await cached(`sim:i:${country}:${id}`, () =>
-            appstore.similar({ id: Number(id), country, lang }),
-          );
+        : await iosPage(id, country)
+            .then((a) => a.similar)
+            .catch(() => appstore.similar({ id: Number(id), country, lang }));
   } catch {
     /* small apps often have no "similar" list */
   }
@@ -452,8 +504,10 @@ export async function topCharts(
         })); // Google puts the whole description there
       // Apple's chart gives the order but no ratings; the detailed call gives ratings but promises no order.
       const [order, full] = await Promise.all([
-        appstore.list(opts),
-        appstore.list({ ...opts, fullDetail: true }),
+        appstore
+          .list(opts)
+          .catch(() => appleCharts(chart, opts.category, country)),
+        appstore.list({ ...opts, fullDetail: true }).catch(() => []),
       ]);
       const byId = new Map(full.map((a) => [String(a.id), a]));
       return order.map((a, i) => ({

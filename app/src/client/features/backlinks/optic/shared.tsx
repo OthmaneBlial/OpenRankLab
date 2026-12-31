@@ -6,7 +6,7 @@ import {
 } from "@/types/schemas/backlinks";
 
 export const AUTHORITY_HELP =
-  "DataForSEO's score, 0–100, from the links pointing to it.";
+  "Authority score, 0–100, from the links pointing to it.";
 
 export const SPAM_HELP = `${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or higher is likely spam.`;
 

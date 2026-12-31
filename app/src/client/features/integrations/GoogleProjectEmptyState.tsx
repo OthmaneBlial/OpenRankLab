@@ -34,7 +34,9 @@ export function GoogleProjectEmptyState({
     : canManage
       ? hasGrant
         ? "Choose property"
-        : "Connect"
+        : name === "Search Console"
+          ? "Connect Google Search Console"
+          : "Connect Google Analytics"
       : "Manage Google accounts";
   const canAct = canManage || hasGrant;
   const onClick = hasGrant ? onChoose : onLink;
@@ -72,7 +74,7 @@ export function GoogleProjectEmptyState({
         <p className="o-ws-gcard-desc">
           {hasGrant
             ? description
-            : `Read-only. Brings this project’s ${name} data into OpenSEO.`}
+            : `Read-only. Brings this project’s ${name} data into OpenRankLab.`}
         </p>
         <div className="o-ws-gcard-actions">
           {children}

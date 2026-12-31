@@ -3,6 +3,15 @@ import { Buffer } from "node:buffer";
 import page from "./login.html?raw";
 import { requestWithPublicOrigin } from "@/server/mcp/public-origin";
 
+export type AccessEnv = Pick<
+  Env,
+  | "DB"
+  | "AUTH_MODE"
+  | "BETTER_AUTH_URL"
+  | "BETTER_AUTH_SECRET"
+  | "OWNER_DIGEST"
+  | "MCP_DIGEST"
+>;
 const week = 7 * 86400;
 const cookieName = "__Host-ranklab";
 const privateHeaders = {
@@ -56,7 +65,7 @@ function redirect(location: string, cookie?: string) {
   return new Response(null, { status: 303, headers });
 }
 
-async function startSession(request: Request, env: Env) {
+async function startSession(request: Request, env: AccessEnv) {
   const ip = request.headers.get("cf-connecting-ip") || "self-host";
   const now = Math.floor(Date.now() / 1000);
   const bucket = await digest(env.OWNER_DIGEST + ip + Math.floor(now / 600));
@@ -101,7 +110,7 @@ const error = (status: number, message: string) =>
   Response.json({ error: message }, { status });
 async function guarded(
   request: Request,
-  env: Env,
+  env: AccessEnv,
   next: (request: Request) => Promise<Response>,
 ) {
   const { pathname, origin } = new URL(request.url);
@@ -166,6 +175,8 @@ async function guarded(
       return redirect("/login");
     return error(401, "Sign in to OpenRankLab.");
   }
+  // The upstream account hook also probes delegated installations.
+  if (pathname === "/api/auth/get-session" && get) return Response.json(null);
   if (
     /^\/(?:api\/(?:auth|standalone|sign-up-status)|sign-up|sign-in|forgot-password|reset-password|accept-invitation)(?:\/|$)/.test(
       pathname,
@@ -179,7 +190,7 @@ async function guarded(
 
 export async function ownerAccess(
   request: Request,
-  env: Env,
+  env: AccessEnv,
   next: (request: Request) => Promise<Response>,
 ) {
   let response: Response;

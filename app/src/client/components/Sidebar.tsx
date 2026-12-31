@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentType } from "react";
 import { toast } from "sonner";
 import { cn } from "cn";
+import { ModeSwitcher, SetupLinks } from "@/client/lab/Navigation";
 import { Wordmark } from "@/client/components/Wordmark";
 import {
   ArrowsLeftRightIcon,
@@ -151,6 +152,7 @@ export function Sidebar({
         >
           <Wordmark />
         </Link>
+        <ModeSwitcher />
         <ProjectSwitcher
           activeProjectId={projectId}
           ready={ready}
@@ -190,7 +192,7 @@ export function Sidebar({
           ))}
         </nav>
       </SidebarContent>
-      <AccountFooter ready={ready} />
+      <AccountFooter projectId={projectId} ready={ready} />
     </UiSidebar>
   );
 }
@@ -223,7 +225,13 @@ function EveryAppLink() {
   );
 }
 
-function AccountFooter({ ready }: { ready: boolean }) {
+function AccountFooter({
+  ready,
+  projectId,
+}: {
+  ready: boolean;
+  projectId: string | null;
+}) {
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
   const everyAppAccountQuery = useQuery({
@@ -260,6 +268,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
 
   return (
     <UiSidebarFooter className="gap-0 border-t border-sidebar-border pb-safe">
+      <SetupLinks projectId={projectId} />
       <SidebarMenu>
         <SidebarNavLink
           icon={QuestionIcon}

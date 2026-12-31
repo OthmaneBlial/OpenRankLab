@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  isTelemetryOptOutValue,
-  looksLikeDataForSeoKey,
-  validateTeamDomain,
-} from "./selfhost-checks";
+import { isTelemetryOptOutValue, validateTeamDomain } from "./selfhost-checks";
 
 describe("validateTeamDomain", () => {
   it("trims whitespace and trailing slashes", () => {
@@ -26,17 +22,6 @@ describe("validateTeamDomain", () => {
   it("rejects http://", () => {
     const result = validateTeamDomain("http://your-team.cloudflareaccess.com");
     expect(result.ok).toBe(false);
-  });
-});
-
-describe("looksLikeDataForSeoKey", () => {
-  it("accepts base64 of login:password, tolerating surrounding whitespace", () => {
-    expect(looksLikeDataForSeoKey(btoa("user@example.com:secret"))).toBe(true);
-    expect(looksLikeDataForSeoKey(` ${btoa("a:b")} `)).toBe(true);
-  });
-
-  it("rejects a raw dashboard API key", () => {
-    expect(looksLikeDataForSeoKey("0123456789abcdef0123")).toBe(false);
   });
 });
 

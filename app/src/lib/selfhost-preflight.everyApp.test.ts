@@ -40,7 +40,7 @@ describe("preflight behind an Every App gateway", () => {
 
   it("says the gateway holds the provider keys", () => {
     expect(check(EVERY_APP, "auth")?.level).toBe("ok");
-    for (const key of ["dataforseo", "ai", "rendering"]) {
+    for (const key of ["treg", "ai", "rendering"]) {
       expect(check(EVERY_APP, key)?.level).toBe("info");
     }
   });

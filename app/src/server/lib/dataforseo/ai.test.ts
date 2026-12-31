@@ -2,9 +2,9 @@ import { expect, it, vi } from "vitest";
 import { fetchLlmResponse } from "@/server/lib/dataforseo/ai";
 
 vi.mock("@/server/lib/runtime-env", () => ({
-  // AUTH_MODE unset: the deployment holds the DataForSEO key.
-  getOptionalEnvValue: vi.fn(async () => undefined),
-  getRequiredEnvValue: vi.fn(async () => "test-api-key"),
+  getOptionalEnvValue: vi.fn(async (key: string) =>
+    key === "TREG_API_TOKEN" ? "team-token" : undefined,
+  ),
 }));
 vi.mock("@/server/lib/dataforseo/llm-models", () => ({
   isKnownLlmModelName: async () => true,

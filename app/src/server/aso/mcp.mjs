@@ -102,7 +102,7 @@ function build(tr) {
   );
   tool(
     "get_top_charts",
-    "Top 100 apps of a store chart, optionally in one category.",
+    "Up to 100 apps from a public store chart, optionally in one category.",
     {
       store,
       chart: z.enum(Object.keys(aso.CHARTS)).default("free"),
@@ -126,7 +126,7 @@ function build(tr) {
   );
   tool(
     "get_rank",
-    "Current rank of an app for keywords, live from the store. null = not in the results checked (top 30 on Google Play, top 200 on the App Store).",
+    "Current rank of an app for keywords, live from the store. null = not in the results checked (up to 30 on Google Play, up to 200 on the App Store. Storefront pages can return fewer).",
     { store, appId, keywords: z.array(term).min(1).max(20), country, lang },
     async (a) =>
       Promise.all(
