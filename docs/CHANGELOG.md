@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added [ten Computer Use prompts](../COMPUTER_USE.md) for first-time installation, Google ownership, GA4 tracking, Treg and reconnection.
+- Added green checks for verified integrations, per-site Google links and a light default theme. The theme can still follow the operating system.
+- Documented Google Cloud setup with existing clients and exact callback addresses for the local and hosted dashboards.
+
 ### First public preview
 
 - Combined the website dashboard from OpenSEO and the mobile research tools from OpenASO in a single owner-protected installation.

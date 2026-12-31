@@ -35,12 +35,33 @@
 
 ## Quick start
 
-You need [Git](https://git-scm.com/downloads), [Node.js 24 LTS](https://nodejs.org/en/download) with npm, and a [Cloudflare account](https://dash.cloudflare.com/sign-up). You can start with a free account. No custom domain, credit card for an SEO provider or Google account is needed to explore public mobile listings.
+**Want an agent to walk you through it?** [Copy the Computer Use prompts for ChatGPT or Claude](COMPUTER_USE.md). Start with an empty computer or jump straight to connecting an existing Google property.
+
+Install [Git](https://git-scm.com/downloads) and [Node.js 24 LTS](https://nodejs.org/en/download) with npm. Use a fresh checkout for each installation.
 
 ```sh
 git clone https://github.com/OthmaneBlial/OpenRankLab.git
 cd OpenRankLab
 npm install
+```
+
+### Run on your computer first
+
+No hosting account is needed. From the repository root, run these commands once for a fresh local setup.
+
+```sh
+npm run setup:local
+npm run db:local
+npm run dev
+```
+
+Wait for the first compilation to finish, then open `http://localhost:3001`. Enter `OWNER_KEY` from `app/.local/local-access.env` privately. Choose **Website SEO** or **Mobile App ASO**. Start in light mode, then use the theme button for system or dark mode. Try the [Google](#google-cloud) and [Treg](#treg) guides on this computer. The development server is for a trusted local machine. Keep it on loopback. Use **Ctrl+C** to stop and `npm run dev` to reopen it. Keep your [local keys and database](docs/HOSTING.md#local-development).
+
+### Deploy to Cloudflare Workers
+
+Use a [Cloudflare account](https://dash.cloudflare.com/sign-up) and a fresh checkout with the dependencies installed. If you tested locally, keep that checkout and make a second copy from GitHub in a separate directory. Your local database, sessions and keys stay on your machine. Add the website in the hosted dashboard, add its two callback URLs in Google Cloud, and reconnect the services there. [Follow the handover prompts](COMPUTER_USE.md#4-put-openranklab-on-cloudflare).
+
+```sh
 npm run login
 npm run setup:cloudflare
 npm run deploy
@@ -151,27 +172,56 @@ The server supplies `X-Treg-Token` to [Treg REST](https://treg.to/docs). The bro
 
 ### Google Cloud
 
-Create one OAuth client for this installation. It can handle both Google services. If you have an existing Search Console or Analytics property, keep it and grant the new client read access.
+Google Cloud is where you register the dashboard that will read your reports. Search Console and Analytics are where your website data lives. **One dedicated Web application client** can read both. Everyone who installs OpenRankLab supplies their own credentials.
 
-1. Open [Google Cloud Console](https://console.cloud.google.com/projectcreate). Create a separate project named **OpenRankLab**, then confirm its name in the top project selector.
+#### 1. Choose a project
+
+| Starting point | In [Google Cloud Console](https://console.cloud.google.com/) |
+| --- | --- |
+| I already use Google Cloud | Click the project selector in the top bar. Open the project you control and check its name. Reuse its enabled APIs and consent settings. Leave all existing clients and redirect URLs intact. |
+| This is my first time | Select [New project](https://console.cloud.google.com/projectcreate), name it `OpenRankLab`, choose the appropriate organization or **No organization** for a personal setup, then **Create**. Select the new project when it is ready. |
+
+Projects share branding, audience and publishing status across their clients. Use a separate project if changing those settings would affect another application. You can use an existing verified website and GA4 property in either case.
+
+#### 2. Enable the APIs and check consent
+
+1. Confirm the selected Cloud project and the Google account in the top bar.
 2. In **APIs & Services → Library**, enable the APIs for the services you want. Use [Google Search Console API](https://console.cloud.google.com/apis/library/searchconsole.googleapis.com) for Search Console. GA4 needs both [Google Analytics Admin API](https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com) for property discovery and [Google Analytics Data API](https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com) for reports.
-3. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and select **Get started** if prompted. Under **Branding**, enter the application name, a support email and developer contact. Use **External** for a personal Google account. **Internal** is restricted to eligible users in your Workspace organization.
-4. Under **Audience**, add the Google account that owns or can read the property to **Test users** while the app is in Testing. Under **Data Access**, configure only the scopes needed below.
-5. In OpenRankLab, open **Integrations → Google Cloud**. Copy both redirect URLs. Under [Clients](https://console.cloud.google.com/auth/clients), choose **Create client → Web application**. Paste each URL on its own row under **Authorized redirect URIs**. A JavaScript origin is a different field.
-
-   ```text
-   https://openranklab.<your-subdomain>.workers.dev/api/gsc/oauth/callback
-   https://openranklab.<your-subdomain>.workers.dev/api/ga4/oauth/callback
-   ```
-
-6. Save the client. Copy its **Client ID** and **Client secret** directly into the OpenRankLab form. Choose the actual publishing status, save and test. Keep the secret in a password manager. Google may show it only at creation.
-7. Complete consent for each service below. A successful format check confirms that settings were saved. The OAuth round trip and property list confirm that Google accepts them.
+3. Go to [Google Auth Platform](https://console.cloud.google.com/auth/overview). If it shows **Get started**, enter the app name, your support address and developer contact under **Branding**. If it is already configured, review it.
+4. Open [Audience](https://console.cloud.google.com/auth/audience). Personal Google accounts use **External**. Internal access is limited to eligible members of a Workspace organization. If the project is in **Testing**, add the Google account that can read the website under **Test users**. Record the publishing status for OpenRankLab.
+5. Under **Data Access**, use only the scopes required by the services you want.
 
 | Purpose | Requested scope |
 | --- | --- |
 | Identify the Google account | `openid` and `email` |
 | Read Search Console | `https://www.googleapis.com/auth/webmasters.readonly` |
 | Read Analytics | `https://www.googleapis.com/auth/analytics.readonly` |
+
+#### 3. Add a client without disturbing an existing app
+
+1. Open **OpenRankLab → Integrations → Google Cloud** in a second tab. Scroll to **Authorized redirect URIs**. Each address has a **Copy** button. Keep this tab open.
+2. In Google Cloud, go to [Google Auth Platform → Clients](https://console.cloud.google.com/auth/clients). Choose **Create client** even if other Web clients already exist. Set **Application type → Web application** and **Name → OpenRankLab**.
+3. Scroll past **Authorized JavaScript origins**. Leave it empty for this server-side flow. Under **Authorized redirect URIs**, click **Add URI** for each callback and paste one address per row.
+
+   | Destination | Search Console | Google Analytics 4 |
+   | --- | --- | --- |
+   | On your computer | `http://localhost:3001/api/gsc/oauth/callback` | `http://localhost:3001/api/ga4/oauth/callback` |
+   | Cloudflare example | `https://openranklab.<your-subdomain>.workers.dev/api/gsc/oauth/callback` | `https://openranklab.<your-subdomain>.workers.dev/api/ga4/oauth/callback` |
+   | Your own HTTPS host | `https://<your-dashboard-host>/api/gsc/oauth/callback` | `https://<your-dashboard-host>/api/ga4/oauth/callback` |
+
+   **Copy the actual addresses from the dashboard.** The domain belongs to the dashboard, even if your monitored website is `https://example.com`. The protocol, host, port, path and trailing slash must match exactly. Google treats `localhost` and `127.0.0.1` as different hosts. Use HTTP only on your own loopback address.
+
+4. For local testing, add the two local rows first. When moving the same installation online, edit **only the new OpenRankLab client** and add the two HTTPS rows. You can keep all four during the transition. Remove any callbacks you no longer control.
+5. Click **Create**. In the **OAuth client created** dialog, save the **Client ID** and **Client secret** in a password manager before closing it. Google may only display the secret once. Keep it out of Git, AI chats, issue reports and screenshots.
+
+#### 4. Save, authorize and verify
+
+1. In OpenRankLab, enter the ID and secret, choose the actual **Publishing status**, then **Save credentials → Test connection**. **Format checked** verifies input and encrypted storage. The next step checks the credentials with Google.
+2. Select your site in **Website project** and open [Search Console](#google-search-console) or [Google Analytics 4](#google-analytics-4). Use the same Google account that can read the property. Complete consent separately for each service. Only approve the expected read permissions.
+3. Google can flag a personal client as unverified. Check the developer, selected account, destination and requested permissions. Stop if anything is unfamiliar. For a test-user restriction, fix the [audience](https://console.cloud.google.com/auth/audience) before retrying. Review [Google’s verification guidance](https://support.google.com/cloud/answer/7454865?hl=en) before wider distribution.
+4. Choose the correct property and **Save property**. Select **Open dashboard** or finish **Continue setup → Continue → Start analyzing**. The report may take a moment to load. [Compare the dates and filters](#compare-the-dashboard-with-google) before investigating differences.
+
+A **green check** in Integrations marks a confirmed setup. Google Cloud reflects a usable Google grant. Search Console and Analytics each require a linked property on the selected site. For Treg and other stored keys, a green check records the last successful connection test. A key icon means credentials are saved and still need verification. Editing a key clears the previous result. Run **Test connection** again after replacing credentials.
 
 <details>
 <summary><strong>Configure Google Cloud with AI</strong> · Prompt for Codex or Claude Code with browser control</summary>
@@ -195,7 +245,12 @@ Read Google's [OAuth web-server guide](https://developers.google.com/identity/pr
 
 ### Google Search Console
 
-**Already verified your site?** Open **Integrations → Search Console**, choose your website project, select **Connect Google Search Console** and sign in with the account that can access it. Grant read access, select the matching property and save. Open **GSC Insights** to load queries and pages. Compare the same dates, country, device and search type as the Google dashboard.
+**Already verified your site?**
+
+1. Select the website in the top-right menu. Open **Integrations → Search Console → Connect Google Search Console**.
+2. Choose the Google account that can read the site, review the read-only request and return to OpenRankLab.
+3. If prompted, select `sc-domain:example.com` for a Domain property or `https://example.com/` for a URL-prefix property. Click **Save property**. If a matching property was selected automatically, check the exact address and connected account.
+4. Look for **Connected** and open the dashboard. Use **Refresh properties** after a permission change or **Change property or account** to switch. **Disconnect project** removes the link for this website.
 
 **Starting from scratch?**
 
@@ -232,7 +287,12 @@ Google guides for [adding a property](https://support.google.com/webmasters/answ
 
 ### Google Analytics 4
 
-**Already collecting events?** Open **Integrations → Google Analytics 4**, select **Connect Google Analytics**, approve read access and pick the right account and property. Compare the **Organic traffic** card with GA4's organic search segment for the same dates. Search clicks and Analytics sessions measure different events.
+**Already collecting events?**
+
+1. Select the same website under **Website project** and choose **Integrations → Google Analytics 4 → Connect Google Analytics**.
+2. Sign in with an account that can read the GA4 property. Review the Analytics read permission and choose **Continue**.
+3. Under **Choose property**, search by property name. If names are similar, compare the numeric **Property ID** in Analytics under **Admin → Property details**. The `G-…` measurement ID identifies a data stream and cannot replace the property ID here.
+4. Select the property and choose **Save property**. Confirm **Connected**, the account and property ID. Open the dashboard and check **Organic traffic**. If the list is empty, check both Analytics APIs and account access, then **Refresh properties**.
 
 **Starting from scratch?**
 
@@ -289,7 +349,7 @@ Google access tokens normally expire. OpenRankLab requests offline access and re
 **External + Testing** is different. For the reporting scopes above, Google normally expires a Testing refresh token after **seven days**. Read [Google's token expiration rules](https://developers.google.com/identity/protocols/oauth2#expiration).
 
 - To stay in Testing, keep your account on the test-user list and reconnect the affected service when prompted.
-- For ongoing access, check **Google Auth Platform → Audience**. If appropriate, move the dedicated client to **In production** and satisfy any verification requirements. Update the status in OpenRankLab, then reconnect to request a fresh grant. Changing a label in OpenRankLab cannot change Google's policy.
+- For ongoing access, check **Google Auth Platform → Audience**. Review the impact on all clients in that project before choosing **In production**. Complete any required verification. Update the status in OpenRankLab, then reconnect to request a fresh grant. Changing a label in OpenRankLab cannot change Google's policy.
 - If Google is temporarily unavailable or rate-limits a request, wait and retry. Your saved connection remains in place.
 - If access was revoked, reconnect the Google account, reselect the property if needed and refresh the report. Never rotate your encryption key to fix an OAuth error.
 
@@ -406,7 +466,7 @@ The last command checks the deployed Worker using Chrome and your own installati
 | --- | --- |
 | Cloudflare permission or account error | Run `npm run login`, confirm the account, then retry setup from the same directory |
 | Name already taken | Confirm you have the correct installation backup. Never overwrite another Worker |
-| Sign-in key rejected | Use `npm run access` from the installation directory. The MCP key cannot sign in |
+| Sign-in key rejected | On Cloudflare use `npm run access` from your deployment checkout. Locally use the `OWNER_KEY` in `app/.local/local-access.env`. Keep the MCP key separate |
 | `redirect_uri_mismatch` | Compare the HTTPS address, callback path and trailing slash with **Google Cloud → Clients** |
 | Google access blocked | Confirm the account is a test user, the requested API is enabled and the site or property is accessible |
 | Empty property list | Check the signed-in Google account, the site's verification status and both GA4 APIs |
